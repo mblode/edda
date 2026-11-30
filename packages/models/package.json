@@ -24,7 +24,7 @@
     "format:check": "oxfmt ."
   },
   "dependencies": {
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@repo/typescript-config": "^0.0.0",
