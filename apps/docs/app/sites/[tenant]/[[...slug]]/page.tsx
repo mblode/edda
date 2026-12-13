@@ -5,14 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { DocArticle } from "@/components/docs/doc-article";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { WebMcpTools } from "@/components/web-mcp";
 import { getTenantContentSource } from "@/lib/content-source";
@@ -33,7 +26,17 @@ import {
 import { getProjectTag } from "@/lib/tenants";
 import type { TocItem } from "@/lib/toc";
 
-import DocPageLoading from "./loading";
+import NotFound from "../not-found";
+
+export const instant = false;
+
+const NotFoundSignal = () => notFound();
+
+const MissingDoc = () => (
+  <Suspense fallback={<NotFound />}>
+    <NotFoundSignal />
+  </Suspense>
+);
 
 const getCachedDocShellData = async (tenantSlug: string, slugKey: string) => {
   "use cache";
@@ -90,16 +93,13 @@ export const generateMetadata = async ({
   const { slug = [], tenant: tenantSlug } = await params;
   const slugKey = slug.join("/");
   const data = await getCachedDocShellData(tenantSlug, slugKey);
-  if (!data) {
-    // Unknown slug: throw so the response is a real 404, not title "Docs".
-    notFound();
+  if (!data || ("emptyState" in data && slugKey)) {
+    return { robots: { index: false }, title: "Page not found" };
   }
   if ("configErrors" in data || "emptyState" in data) {
-    if ("emptyState" in data && slugKey) {
-      notFound();
-    }
     return {
       description: "Documentation",
+      ...("emptyState" in data ? { robots: { index: false } } : {}),
       title: "Docs",
     };
   }
@@ -196,7 +196,7 @@ export const generateMetadata = async ({
 };
 
 // oxlint-disable-next-line eslint/complexity
-const CachedDocPage = async ({
+const DocPage = async ({
   params,
 }: {
   params: Promise<{ tenant: string; slug?: string[] }>;
@@ -207,17 +207,12 @@ const CachedDocPage = async ({
     getCachedDocShellData(tenantSlug, slugKey),
     getCachedCanonicals(tenantSlug),
   ]);
-  if (!shell) {
-    return notFound();
+  if (!shell || ("emptyState" in shell && slugKey)) {
+    return <MissingDoc />;
   }
 
   if ("emptyState" in shell) {
-    if (slugKey) {
-      return notFound();
-    }
-
     const pushCommands = "edda login\nedda push";
-    const docsPath = shell.tenant.docsPath ?? "";
 
     return (
       <div className="mx-auto flex min-h-[70vh] w-full max-w-xl flex-col justify-center gap-8 px-6 py-16">
@@ -233,7 +228,7 @@ const CachedDocPage = async ({
               Unpublished project
             </p>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              {shell.tenant.name} has no docs deployment yet.
+              This project has no docs deployment yet.
             </h1>
             <p className="text-base leading-7 text-muted-foreground">
               This project exists, but Edda couldn&apos;t find a published
@@ -241,25 +236,6 @@ const CachedDocPage = async ({
             </p>
           </div>
         </div>
-
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription className="text-[11px] font-medium uppercase tracking-[0.16em]">
-              Expected local docs path
-            </CardDescription>
-            <CardTitle className="truncate font-mono font-normal text-foreground">
-              {docsPath}
-            </CardTitle>
-            <CardAction className="self-center">
-              <CopyButton
-                aria-label="Copy docs path"
-                content={docsPath}
-                size="sm"
-                variant="ghost"
-              />
-            </CardAction>
-          </CardHeader>
-        </Card>
 
         <div className="flex flex-col gap-2 text-left">
           <p className="text-sm font-medium">Publish with the CLI</p>
@@ -399,7 +375,7 @@ const CachedDocPage = async ({
       toc
     );
     if (!rendered) {
-      notFound();
+      return <MissingDoc />;
     }
     content = rendered.content ?? null;
   }
@@ -458,15 +434,5 @@ const CachedDocPage = async ({
     </>
   );
 };
-
-const DocPage = ({
-  params,
-}: {
-  params: Promise<{ tenant: string; slug?: string[] }>;
-}) => (
-  <Suspense fallback={<DocPageLoading />}>
-    <CachedDocPage params={params} />
-  </Suspense>
-);
 
 export default DocPage;
