@@ -415,6 +415,35 @@
   }
 }
 
+/* Section label: mono caps with the accent dot. Shared by every section. */
+@utility eyebrow {
+  @apply inline-flex items-center gap-2.5 font-mono text-[12px] text-muted-foreground uppercase leading-none tracking-[0.08em];
+
+  &::before {
+    content: "";
+    @apply size-1.5 shrink-0 rounded-full bg-primary;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+  }
+}
+
+/* Fine dot texture for tinted panels and bands. */
+@utility dots {
+  background-image: radial-gradient(
+    circle,
+    rgb(0 0 0 / 0.1) 0.75px,
+    transparent 1.25px
+  );
+  background-size: 14px 14px;
+
+  @variant dark {
+    background-image: radial-gradient(
+      circle,
+      rgb(255 255 255 / 0.08) 0.75px,
+      transparent 1.25px
+    );
+  }
+}
+
 @utility measure {
   max-width: 65ch;
 }
@@ -725,3 +754,29 @@
       transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
+
+/* Warm neutrals for the static landing only. MarketingShell sets the class. */
+.landing-theme {
+  --surface: #f6f5f1;
+  --border: #eae8e1;
+  --accent-tint: color-mix(in oklab, #efee77 35%, white);
+}
+
+.dark .landing-theme,
+.landing-theme.dark {
+  --surface: oklch(0.21 0.004 90);
+  --border: oklch(0.28 0.004 90);
+  --accent-tint: color-mix(in oklab, #efee77 18%, oklch(0.18 0 0));
+}
+
+/* ==== HERO (agent: hero) ==== */
+/* ==== END HERO ==== */
+
+/* ==== FEATURES (agent: features) ==== */
+/* ==== END FEATURES ==== */
+
+/* ==== SECTIONS (agent: sections) ==== */
+/* ==== END SECTIONS ==== */
+
+/* ==== CHROME (agent: chrome) ==== */
+/* ==== END CHROME ==== */

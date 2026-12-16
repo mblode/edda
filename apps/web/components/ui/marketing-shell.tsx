@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { LandingHeader } from "@/components/ui/landing-header";
 import { MarketingHeader } from "@/components/ui/marketing-header";
 import { SiteFooter } from "@/components/ui/site-footer";
+import { cn } from "@/lib/utils";
 
 const landingTheme = {
   "--primary": "#EFEE77",
@@ -22,7 +23,10 @@ export const MarketingShell = ({
   staticLanding = false,
 }: MarketingShellProps) => (
   <div
-    className="min-h-screen bg-background text-foreground"
+    className={cn(
+      "min-h-screen bg-background text-foreground",
+      staticLanding && "landing-theme"
+    )}
     style={landingTheme}
   >
     <a
