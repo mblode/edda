@@ -359,6 +359,62 @@
   @apply overflow-hidden rounded-[1.25rem] bg-surface;
 }
 
+/* The hero stands on a low horizon of the accent colour that rises behind
+   the demo and stops on a hard edge where the first section begins. */
+@utility haze {
+  background:
+    radial-gradient(
+      120% 55% at 50% 100%,
+      color-mix(in oklab, var(--primary) 70%, var(--background)) 0%,
+      color-mix(in oklab, var(--primary) 22%, var(--background)) 45%,
+      var(--background) 75%
+    ),
+    var(--background);
+
+  @variant dark {
+    background:
+      radial-gradient(
+        120% 55% at 50% 100%,
+        color-mix(in oklab, var(--primary) 22%, var(--background)) 0%,
+        color-mix(in oklab, var(--primary) 6%, var(--background)) 45%,
+        var(--background) 75%
+      ),
+      var(--background);
+  }
+}
+
+/* The closing ask: a dark stage in both themes with a pale horizon rising
+   behind it. The accent mixed into near-black reads olive, so this one is
+   neutral. */
+@utility stage {
+  --stage: oklch(0.15 0 0);
+  background:
+    radial-gradient(
+      110% 70% at 50% 120%,
+      color-mix(in oklab, white 16%, var(--stage)) 0%,
+      color-mix(in oklab, white 4%, var(--stage)) 48%,
+      var(--stage) 80%
+    ),
+    var(--stage);
+  color: oklch(0.985 0 0);
+}
+
+/* Opening words come into focus once, on arrival. They are painted from the
+   first frame; only the blur and a short rise move. */
+@keyframes focus-in {
+  from {
+    filter: blur(8px);
+    opacity: 0.3;
+    translate: 0 0.14em;
+  }
+}
+
+@utility focus-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: focus-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 @utility measure {
   max-width: 65ch;
 }

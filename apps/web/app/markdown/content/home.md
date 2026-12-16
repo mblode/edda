@@ -85,6 +85,10 @@ A docs change is a diff, so it can go in the same pull request as the code it de
 
 The GitHub App deploys on every push to `main`, so the docs change ships the day the product does.
 
+## No second editor. On purpose.
+
+You write docs in your own editor and review them in the pull request, like the code they describe. [Why there is no web editor](https://blode.md/about)
+
 ## Hosted or self-hosted
 
 No visual editor, plugin marketplace, SOC 2, SSO or SLA. Support is the founder.
