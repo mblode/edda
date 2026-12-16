@@ -1,10 +1,12 @@
 import { DEMO_HTML, DEMO_MARKDOWN, DEMO_SOURCE } from "@/lib/mdx-demo";
 
-/** Pane header: what the pane is, then where it lives. */
+/**
+ * Pane header: what the pane is, then where it lives. The `{" "}` keeps the
+ * label's accessible name "MDX docs/quickstart.mdx" rather than one word.
+ */
 const PaneTitle = ({ name, path }: { name: string; path: string }) => (
   <>
-    <span className="font-medium text-foreground">{name}</span>
-    {/* Keeps the accessible name "MDX docs/quickstart.mdx", not one word. */}{" "}
+    <span className="font-medium text-foreground">{name}</span>{" "}
     <span className="truncate font-mono text-muted-foreground">{path}</span>
   </>
 );
