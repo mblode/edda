@@ -1,3 +1,5 @@
+import { MediaCard } from "@/components/marketing/feature-rows";
+
 interface ToolCall {
   args: string;
   name: string;
@@ -24,33 +26,26 @@ const CALLS: ToolCall[] = [
  * the tool names and the answer match the demo's quickstart.
  */
 export const AgentRun = () => (
-  <figure className="panel">
-    <figcaption className="flex items-center justify-between gap-4 px-6 pt-6 text-muted-foreground text-xs md:px-10 md:pt-8">
-      <span>Browser agent on acme.blode.md</span>
-      <span>Example run</span>
-    </figcaption>
-    <div className="flex flex-col gap-5 px-6 pt-6 pb-6 text-[14px] leading-6 md:px-10 md:pb-8">
-      <p className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-background px-4 py-2.5 ring-1 ring-foreground/8">
+  <MediaCard caption="Browser agent on acme.blode.md" meta="Example run">
+    <div className="flex flex-col gap-4 px-5 py-5 text-[14px] leading-6 md:px-6 md:py-6">
+      <p className="ml-auto max-w-[85%] rounded-[14px] rounded-br-[4px] bg-foreground px-3.5 py-2 text-background">
         How do I publish these docs?
       </p>
-      <ol className="flex flex-col gap-2">
+      <ol className="feat-calls">
         {CALLS.map((call, index) => (
           <li
-            className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-xl bg-background/60 px-3 py-2.5 ring-1 ring-foreground/6"
+            className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 px-3 py-2.5"
             key={call.name}
           >
-            <span
-              aria-hidden="true"
-              className="mt-px flex size-5 items-center justify-center rounded-full bg-foreground font-mono text-[11px] text-background tabular-nums"
-            >
+            <span aria-hidden="true" className="feat-step">
               {index + 1}
             </span>
-            <span className="min-w-0 break-words font-mono text-[13px]">
+            <span className="min-w-0 break-words font-mono text-[12.5px] leading-5">
               <span className="sr-only">Tool call {index + 1}: </span>
               <span className="font-medium">{call.name}</span>{" "}
               <span className="text-muted-foreground">{call.args}</span>
             </span>
-            <span className="col-start-2 text-[13px] text-muted-foreground">
+            <span className="col-start-2 mt-0.5 text-[13px] text-muted-foreground leading-5">
               <span aria-hidden="true">→ </span>
               <span className="sr-only">Returned </span>
               {call.result}
@@ -58,12 +53,11 @@ export const AgentRun = () => (
           </li>
         ))}
       </ol>
-      <p className="max-w-[90%] text-pretty">
-        Run <code className="font-mono text-[13px]">edda login</code> once per
-        machine, then{" "}
-        <code className="font-mono text-[13px]">edda new docs</code> and{" "}
-        <code className="font-mono text-[13px]">edda push docs</code>.
+      <p className="max-w-[92%] text-pretty">
+        Run <code className="feat-code">edda login</code> once per machine, then{" "}
+        <code className="feat-code">edda new docs</code> and{" "}
+        <code className="feat-code">edda push docs</code>.
       </p>
     </div>
-  </figure>
+  </MediaCard>
 );

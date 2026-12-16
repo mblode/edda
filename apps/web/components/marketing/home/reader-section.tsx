@@ -1,4 +1,4 @@
-import { textLink } from "@/components/marketing/home/shared";
+import { SectionHeading } from "@/components/marketing/home/shared";
 import { ProofStats } from "@/components/marketing/proof-stats";
 import { KNOWLEDGE_REPORT_URL } from "@/lib/marketing-site";
 
@@ -28,28 +28,29 @@ export const ReaderSection = () => (
     data-section="agent-reader"
   >
     <div className="container-landing" data-reveal suppressHydrationWarning>
-      <h2 className="type-section max-w-3xl text-balance" id="new-reader-title">
-        Your majority reader is an agent
-      </h2>
-      <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
-        Every Edda site serves the formats agents ask for: .md pages, llms.txt
-        and an agent skill.
-      </p>
-      <div className="mt-16 md:mt-24">
+      <SectionHeading
+        eyebrow="Agent readers"
+        id="new-reader-title"
+        lede="Every Edda site serves the formats agents ask for: .md pages, llms.txt and an agent skill."
+        tail="is an agent"
+        title="Your majority reader"
+      />
+      <div className="stats-card mt-14 md:mt-20">
         <ProofStats stats={READER_STATS} />
+        <p className="stats-source">
+          Source:{" "}
+          <a
+            className="rounded-sm underline decoration-foreground/25 underline-offset-4 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            href={KNOWLEDGE_REPORT_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Mintlify, 2026 State of Knowledge Report
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+          .
+        </p>
       </div>
-      <p className="mt-14 text-[13px] text-muted-foreground md:mt-20">
-        Source:{" "}
-        <a
-          className={textLink}
-          href={KNOWLEDGE_REPORT_URL}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Mintlify, 2026 State of Knowledge Report
-        </a>
-        .
-      </p>
     </div>
   </section>
 );

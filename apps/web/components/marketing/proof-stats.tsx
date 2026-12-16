@@ -9,16 +9,20 @@ interface ProofStatsProps {
 
 /**
  * Local mirror of `@blode/proof-stats`, with fixed cited figures instead of
- * live fetches. The section that renders it carries the source link.
+ * live fetches. Three cells split by warm hairlines; the section that renders
+ * it carries the source link.
  */
 export const ProofStats = ({ stats }: ProofStatsProps) => (
-  <dl className="grid gap-12 md:grid-cols-3 md:gap-12">
+  <dl className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
     {stats.map((stat) => (
-      <div className="flex flex-col gap-3" key={stat.value}>
+      <div
+        className="flex flex-col gap-5 px-6 py-9 sm:px-8 md:gap-6 md:px-9 md:pt-12 md:pb-11 lg:px-11"
+        key={stat.value}
+      >
         <dt className="max-w-[17rem] text-pretty text-[15px] text-muted-foreground leading-snug">
           {stat.label}
         </dt>
-        <dd className="order-first font-semibold text-[clamp(3.5rem,2.5rem+3vw,5rem)] tabular-nums leading-none tracking-[-0.04em]">
+        <dd className="order-first font-medium text-[clamp(3.5rem,1.75rem+4.6vw,5.5rem)] tabular-nums leading-[0.9] tracking-[-0.05em]">
           {stat.value}
         </dd>
       </div>

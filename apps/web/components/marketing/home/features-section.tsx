@@ -1,71 +1,43 @@
-import type { ReactNode } from "react";
-
 import { AgentRun } from "@/components/marketing/agent-run";
-import { FeatureRows } from "@/components/marketing/feature-rows";
+import type { FeatureRow } from "@/components/marketing/feature-rows";
+import { FeatureRows, MediaCard } from "@/components/marketing/feature-rows";
+import { SectionHeading } from "@/components/marketing/home/shared";
 import { DEMO_INDEX_QUOTE } from "@/lib/mdx-demo";
-import { cn } from "@/lib/utils";
-
-/** Captions that name a file, URL or call are code; anything else is prose. */
-const MediaPanel = ({
-  caption,
-  children,
-  code = true,
-}: {
-  caption: string;
-  children: ReactNode;
-  code?: boolean;
-}) => (
-  <figure className="panel">
-    <figcaption
-      className={cn(
-        "px-6 pt-6 text-muted-foreground text-xs md:px-10 md:pt-8",
-        code && "font-mono"
-      )}
-    >
-      {caption}
-    </figcaption>
-    {children}
-  </figure>
-);
 
 const codeBlock =
-  "whitespace-pre-wrap break-words px-6 pt-4 pb-6 font-mono text-[13px] leading-7 md:px-10 md:pb-8 md:text-sm";
+  "whitespace-pre-wrap break-words px-5 py-5 font-mono text-[13px] leading-7 md:px-6 md:py-6";
 
-const CodeMedia = ({
-  caption,
-  code,
-  prose = false,
-}: {
-  caption: string;
-  code: string;
-  prose?: boolean;
-}) => (
-  <MediaPanel caption={caption} code={!prose}>
+const CodeMedia = ({ caption, code }: { caption: string; code: string }) => (
+  <MediaCard caption={caption}>
     <pre className={codeBlock}>
       <code>{code}</code>
     </pre>
-  </MediaPanel>
+  </MediaCard>
 );
 
 const DiffMedia = () => (
-  <MediaPanel caption="docs/quickstart.mdx">
-    <pre className="overflow-x-auto pt-4 pb-6 font-mono text-[13px] leading-7 md:pb-8 md:text-sm">
-      <code className="block px-6 md:px-10">## Publish</code>
-      <code className="block bg-red-500/10 px-6 text-red-700 md:px-10 dark:text-red-300">
-        <span aria-hidden="true">- </span>
+  <MediaCard caption="docs/quickstart.mdx">
+    <pre className="overflow-x-auto py-5 font-mono text-[13px] leading-7 md:py-6">
+      <code className="feat-diff-line">## Publish</code>
+      <code className="feat-diff-line" data-diff="removed">
+        <span aria-hidden="true" className="feat-diff-sign">
+          -
+        </span>
         <span className="sr-only">Removed: </span>
         Run `edda push`.
       </code>
-      <code className="block bg-emerald-500/10 px-6 text-emerald-800 md:px-10 dark:text-emerald-300">
-        <span aria-hidden="true">+ </span>
+      <code className="feat-diff-line" data-diff="added">
+        <span aria-hidden="true" className="feat-diff-sign">
+          +
+        </span>
         <span className="sr-only">Added: </span>
         Run `edda push docs`.
       </code>
     </pre>
-  </MediaPanel>
+  </MediaCard>
 );
 
-const features: { description: string; media: ReactNode; title: string }[] = [
+const features: FeatureRow[] = [
   {
     description:
       "Each page has a .md twin that opens with a link to llms.txt, so an agent that lands on one page can find the rest instead of guessing URLs.",
@@ -75,18 +47,21 @@ const features: { description: string; media: ReactNode; title: string }[] = [
         code={`${DEMO_INDEX_QUOTE}\n\n# Quickstart`}
       />
     ),
+    highlight: "Indexed Markdown",
     title: "Indexed Markdown on every page",
   },
   {
     description:
       "Every page registers five WebMCP tools, so an agent in a browser tab can search and read your docs through typed calls.",
     media: <AgentRun />,
+    highlight: "browser agents",
     title: "Tools for browser agents",
   },
   {
     description:
       "A docs change is a diff, so it can go in the same pull request as the code it describes, and your team approves them together.",
     media: <DiffMedia />,
+    highlight: "pull request",
     title: "Review in the pull request",
   },
   {
@@ -95,12 +70,12 @@ const features: { description: string; media: ReactNode; title: string }[] = [
     media: (
       <CodeMedia
         caption="With the GitHub App"
-        prose
         code={
           "git switch main\ngit merge update-quickstart\ngit push\n# deployed to acme.blode.md"
         }
       />
     ),
+    highlight: "merge",
     title: "Publish on merge",
   },
 ];
@@ -114,15 +89,12 @@ export const FeaturesSection = () => (
     id="how-it-works"
   >
     <div className="container-landing">
-      <div className="max-w-3xl">
-        <h2 className="type-section text-balance" id="how-it-works-title">
-          The merge is the deploy
-        </h2>
-        <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
-          Your docs live in the repo as MDX, so they go through the same review
-          and deploy as your code.
-        </p>
-      </div>
+      <SectionHeading
+        eyebrow="How it works"
+        id="how-it-works-title"
+        lede="Your docs live in the repo as MDX, so they go through the same review and deploy as your code."
+        title="The merge is the deploy"
+      />
       <div className="mt-20 md:mt-28">
         <FeatureRows items={features} />
       </div>

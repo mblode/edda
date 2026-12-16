@@ -773,9 +773,396 @@
 /* ==== END HERO ==== */
 
 /* ==== FEATURES (agent: features) ==== */
+/* Lead noun phrase of a feature title. Solid yellow in both themes. */
+.feat-mark {
+  background: #efee77;
+  color: #000;
+  padding-inline: 0.12em;
+  margin-inline: -0.04em;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Tall tinted panel the media card sits in. `dots` adds the texture. */
+.feat-panel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 2.5rem 1rem;
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.035);
+}
+.feat-panel[data-tone="tint"] {
+  background-color: var(--accent-tint);
+}
+.dark .feat-panel {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+@media (width >= 48rem) {
+  .feat-panel {
+    padding: 3.5rem 3rem;
+  }
+}
+@media (width >= 64rem) {
+  .feat-panel {
+    height: 460px;
+    padding: 2.5rem;
+  }
+}
+
+.feat-card {
+  width: 100%;
+  max-width: 32rem;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--background);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 10px 20px -10px rgb(0 0 0 / 0.12),
+    0 30px 60px -30px rgb(0 0 0 / 0.18);
+}
+.dark .feat-card {
+  background: oklch(0.2 0.004 90);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.09),
+    0 10px 20px -10px rgb(0 0 0 / 0.5),
+    0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+.feat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+@media (width >= 48rem) {
+  .feat-card-head {
+    padding-inline: 1.5rem;
+  }
+}
+.feat-tag {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.feat-tag:first-child::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: #efee77;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+}
+
+/* Diff lines: a sign gutter and a 2px edge, tinted, readable in both themes. */
+.feat-diff-line {
+  display: block;
+  border-left: 2px solid transparent;
+  padding-inline: calc(1.25rem - 2px) 1.25rem;
+}
+.feat-diff-line:not([data-diff]) {
+  padding-left: calc(2.5rem - 2px);
+}
+.feat-diff-line[data-diff="removed"] {
+  background: rgb(239 68 68 / 0.07);
+  border-left-color: rgb(220 38 38 / 0.55);
+  color: oklch(0.45 0.16 25);
+}
+.feat-diff-line[data-diff="added"] {
+  background: rgb(16 185 129 / 0.09);
+  border-left-color: rgb(5 150 105 / 0.6);
+  color: oklch(0.42 0.1 160);
+}
+.dark .feat-diff-line[data-diff="removed"] {
+  background: rgb(239 68 68 / 0.12);
+  color: oklch(0.82 0.09 25);
+}
+.dark .feat-diff-line[data-diff="added"] {
+  background: rgb(16 185 129 / 0.13);
+  color: oklch(0.84 0.1 160);
+}
+.feat-diff-sign {
+  display: inline-block;
+  width: 1.25rem;
+  opacity: 0.75;
+  user-select: none;
+}
+@media (width >= 48rem) {
+  .feat-diff-line {
+    padding-inline: calc(1.5rem - 2px) 1.5rem;
+  }
+  .feat-diff-line:not([data-diff]) {
+    padding-left: calc(2.75rem - 2px);
+  }
+}
+
+/* Agent run: hairline-ruled tool calls with yellow step chips. */
+.feat-calls {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.feat-calls > li + li {
+  border-top: 1px solid var(--border);
+}
+.feat-step {
+  display: flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #efee77;
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.feat-code {
+  border-radius: 4px;
+  background: var(--surface);
+  padding: 0.05em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Scroll reveal: rise and fade, done by 35% cover. Static without support. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .feat-reveal {
+      animation: feat-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes feat-rise {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
 /* ==== END FEATURES ==== */
 
 /* ==== SECTIONS (agent: sections) ==== */
+
+/* Agent-reader stats: one white card, three cells split by warm hairlines,
+   with the citation as a mono footer on a tick rule. */
+.stats-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  box-shadow:
+    0 1px 2px rgb(40 36 20 / 0.04),
+    0 18px 40px -24px rgb(40 36 20 / 0.14);
+}
+
+.dark .stats-card {
+  box-shadow: none;
+}
+
+.stats-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5em;
+  row-gap: 0.25rem;
+  padding: 1.125rem 1.5rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--border) 0 1px,
+        transparent 1px 6px
+      )
+      0 0 / 100% 6px no-repeat,
+    var(--surface);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+@media (min-width: 40rem) {
+  .stats-source {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .stats-source {
+    padding-inline: 2.25rem;
+  }
+}
+
+/* Pricing: a white two-plan card on a dot field that fades out at the
+   edges, with small registration squares at its corners. */
+#pricing {
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+}
+
+.pricing-band {
+  position: relative;
+  isolation: isolate;
+}
+
+.pricing-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    rgb(40 36 20 / 0.16) 1px,
+    transparent 1.5px
+  );
+  background-size: 12px 12px;
+  mask-image: radial-gradient(
+    ellipse 70% 60% at 50% 62%,
+    #000 30%,
+    transparent 78%
+  );
+}
+
+.dark .pricing-band::before {
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.1) 1px,
+    transparent 1.5px
+  );
+}
+
+.pricing-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  box-shadow:
+    0 1px 2px rgb(40 36 20 / 0.04),
+    0 12px 24px -12px rgb(40 36 20 / 0.1),
+    0 40px 80px -40px rgb(40 36 20 / 0.18);
+}
+
+.pricing-card::before {
+  --mark: var(--foreground);
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) 0 0 / 5px 5px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% 0 / 5px 5px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 100% / 5px 5px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% 100% / 5px 5px no-repeat;
+}
+
+.dark .pricing-card {
+  box-shadow: none;
+}
+
+/* FAQ rows: closed questions sit a step back (still AA), and come forward on
+   hover, focus or open. The plus is two CSS bars that turn into an x. */
+.faq-summary {
+  cursor: pointer;
+  color: color-mix(in oklab, var(--foreground) 74%, var(--background));
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-row[open] > .faq-summary,
+.faq-summary:hover,
+.faq-summary:focus-visible {
+  color: var(--foreground);
+}
+
+.faq-plus {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--muted-foreground);
+  transition:
+    rotate 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-plus::before,
+.faq-plus::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.faq-plus::after {
+  rotate: 90deg;
+}
+
+.faq-summary:hover .faq-plus,
+.faq-row[open] .faq-plus {
+  color: var(--foreground);
+}
+
+.faq-row[open] .faq-plus {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-plus {
+    transition: none;
+  }
+}
+
+/* Smooth open where the browser can animate to auto; elsewhere it opens at
+   once. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-row {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-row::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      opacity: 0;
+      transition:
+        block-size 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+        content-visibility 380ms allow-discrete;
+    }
+
+    .faq-row[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
 /* ==== END SECTIONS ==== */
 
 /* ==== CHROME (agent: chrome) ==== */
