@@ -34,7 +34,10 @@ export const CtaClose = ({
   tail,
   title,
 }: CtaCloseProps) => (
-  <section className="px-3 pt-10 pb-3 md:px-5 md:pt-16 md:pb-5" data-section={section}>
+  <section
+    className="px-3 pt-10 pb-3 md:px-5 md:pt-16 md:pb-5"
+    data-section={section}
+  >
     <div
       className="dark stage rounded-[24px] px-5 py-24 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)] md:rounded-[32px] md:px-8 md:py-36"
       style={stageTheme}

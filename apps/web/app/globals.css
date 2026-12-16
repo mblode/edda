@@ -910,15 +910,11 @@
   }
 
   /* Desktop: one fixed window height so the three panes balance and scroll
-     inside. */
+     inside. The page pane keeps its height; the Markdown pane takes the
+     rest and fades out at the bottom. */
   @media (width >= 64rem) {
     .hero-window-body {
       height: 520px;
-    }
-
-    .hero-outputs {
-      display: grid;
-      grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr);
     }
 
     .hero-md {
@@ -1222,11 +1218,6 @@
 }
 
 .stats-source {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.5em;
-  row-gap: 0.25rem;
   padding: 1.125rem 1.5rem 1.25rem;
   border-top: 1px solid var(--border);
   background:

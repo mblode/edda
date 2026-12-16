@@ -69,7 +69,7 @@ export const MdxDemo = () => (
             aria-describedby="mdx-demo-status"
             autoCapitalize="off"
             autoComplete="off"
-            className="min-h-[22rem] w-full flex-1 resize-none bg-transparent p-4 font-mono [font-variant-ligatures:none] text-base leading-6 caret-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:p-5 md:text-[13px] lg:min-h-0"
+            className="min-h-[28.5rem] w-full flex-1 resize-none bg-transparent p-4 font-mono [font-variant-ligatures:none] text-base leading-6 caret-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:p-5 md:text-[13px] lg:min-h-0"
             data-mdx-input
             defaultValue={DEMO_SOURCE}
             id="mdx-demo-input"

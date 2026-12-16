@@ -47,31 +47,33 @@ export const SiteFooter = ({
 }: {
   staticLanding?: boolean;
 }) => (
-  <footer className="border-foreground/8 border-t">
+  <footer className={cn(!staticLanding && "border-border border-t")}>
     <div
       className={cn(
-        staticLanding ? "container-landing" : "container",
-        "py-16 md:py-20"
+        staticLanding
+          ? "container-landing pt-16 md:pt-24"
+          : "container pt-16 md:pt-20",
+        "pb-10 md:pb-12"
       )}
     >
       <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
         <div className="col-span-2 md:col-span-4">
           <a
             aria-label="Edda home"
-            className="inline-flex items-center gap-1.5 rounded-md font-semibold text-[15px] tracking-tight outline-none transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center gap-2 rounded-md font-semibold text-[16px] tracking-[-0.02em] outline-none transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
             href={siteConfig.links.marketing}
           >
-            <FileTextIcon aria-hidden="true" className="size-4" />
+            <FileTextIcon aria-hidden="true" className="size-[18px]" />
             Edda
           </a>
-          <p className="mt-3 max-w-[16rem] text-[13px] text-muted-foreground leading-5">
+          <p className="mt-4 max-w-[17rem] text-[14px] text-muted-foreground leading-[1.55] tracking-[-0.005em]">
             {PRODUCT_ONE_LINER}
           </p>
         </div>
 
         {siteConfig.footerNav.map((group) => (
           <div className="md:col-span-2" key={group.label}>
-            <h3 className="mb-3 font-medium text-[13px] text-foreground leading-5">
+            <h3 className="mb-3 font-mono text-[11px] text-foreground/60 uppercase leading-8 tracking-[0.08em]">
               {group.label}
             </h3>
             <ul className="flex flex-col">
@@ -99,7 +101,7 @@ export const SiteFooter = ({
         blode.co, so both of these are genuine cross-origin links: new tab,
         and rel="noopener noreferrer".
       */}
-      <div className="mt-16 flex flex-wrap items-center gap-2 border-foreground/8 border-t pt-8 text-[13px] text-muted-foreground leading-5">
+      <div className="mt-16 flex flex-wrap items-center gap-2 border-border border-t pt-6 text-[13px] text-muted-foreground leading-5 md:mt-20">
         <span>Crafted by</span>
         <a
           className="inline-flex items-center gap-2 transition-colors hover:text-foreground"

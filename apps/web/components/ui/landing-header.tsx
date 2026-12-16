@@ -25,6 +25,7 @@ export const LandingHeader = () => (
   <header
     className="landing-header fixed inset-x-0 top-0 z-40"
     data-landing-header
+    suppressHydrationWarning
   >
     <div className="container-landing relative flex h-(--header-height) items-center justify-between gap-4">
       <a

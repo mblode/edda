@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from "blode-icons-react";
-import type { CSSProperties } from "react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { secondaryLink } from "@/components/marketing/home/shared";
 import { cn } from "@/lib/utils";
@@ -64,7 +64,9 @@ export const StatementSection = () => (
                 <span key={word}>
                   <span
                     data-word
-                    style={{ "--word": sentence.start + offset } as CSSProperties}
+                    style={
+                      { "--word": sentence.start + offset } as CSSProperties
+                    }
                   >
                     {word}
                   </span>
@@ -81,8 +83,8 @@ export const StatementSection = () => (
         suppressHydrationWarning
       >
         <p className="lede max-w-[34rem] text-black/80 md:col-span-6 md:col-start-7">
-          You write docs in your own editor and review them in the pull
-          request, like the code they describe.
+          You write docs in your own editor and review them in the pull request,
+          like the code they describe.
         </p>
         <Link
           className={cn(

@@ -1,8 +1,8 @@
 import { ChevronRightIcon } from "blode-icons-react";
 import Link from "next/link";
 
-import { PrimaryCta, secondaryLink } from "@/components/marketing/home/shared";
 import { FormatMarquee } from "@/components/marketing/home/format-marquee";
+import { PrimaryCta, secondaryLink } from "@/components/marketing/home/shared";
 import { MarketingHero } from "@/components/marketing/marketing-hero";
 import { MdxDemo } from "@/components/marketing/mdx-demo";
 import { HOME_HEADLINE, HOME_SUBHEAD } from "@/lib/marketing-site";

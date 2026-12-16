@@ -28,7 +28,7 @@ const Track = ({ copy = false }: { copy?: boolean }) => (
  * It pauses on hover and wraps statically under reduced motion.
  */
 export const FormatMarquee = () => (
-  <div className="container-landing mt-14 md:mt-20">
+  <div className="container-landing mt-12 md:mt-16">
     <p className="sr-only" id="format-marquee-label">
       Built in on every Edda site
     </p>
