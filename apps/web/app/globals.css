@@ -993,7 +993,9 @@
         display: none;
       }
 
-      & > li:last-child::after {
+      column-gap: 1.75rem;
+
+      & > li::after {
         display: none;
       }
     }
