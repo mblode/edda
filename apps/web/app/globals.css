@@ -373,20 +373,38 @@
   background-color: var(--background);
 }
 
-/* The closing ask: a dark stage in both themes with a pale horizon rising
-   behind it. The accent mixed into near-black reads olive, so this one is
-   neutral. */
+/* The closing ask: a warm near-black stage in both themes, a pale horizon
+   rising behind it and a fine dot grid that gathers toward the bottom. The
+   accent mixed into near-black reads olive, so the horizon is neutral. */
 @utility stage {
-  --stage: oklch(0.15 0 0);
+  --stage: #141311;
+  position: relative;
+  isolation: isolate;
   background:
     radial-gradient(
-      110% 70% at 50% 120%,
-      color-mix(in oklab, white 16%, var(--stage)) 0%,
-      color-mix(in oklab, white 4%, var(--stage)) 48%,
-      var(--stage) 80%
+      90% 60% at 50% 125%,
+      color-mix(in oklab, #f4f1e8 18%, var(--stage)) 0%,
+      color-mix(in oklab, #f4f1e8 5%, var(--stage)) 50%,
+      var(--stage) 85%
     ),
     var(--stage);
   color: oklch(0.985 0 0);
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    border-radius: inherit;
+    background-image: radial-gradient(
+      circle,
+      rgb(255 255 255 / 0.13) 0.8px,
+      transparent 1.3px
+    );
+    background-size: 18px 18px;
+    mask-image: linear-gradient(to bottom, transparent 20%, #000 100%);
+  }
 }
 
 /* Opening words come into focus once, on arrival. They are painted from the

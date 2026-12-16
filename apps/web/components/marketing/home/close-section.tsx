@@ -16,6 +16,7 @@ export const CloseSection = () => (
     command={<InstallCommand commands={INSTALL_COMMANDS} />}
     description="Connect GitHub and every merge to main deploys. Or publish from your terminal with the CLI."
     section="cta-close"
-    title="Publish your docs on the next merge"
+    tail="on the next merge"
+    title="Publish your docs"
   />
 );
