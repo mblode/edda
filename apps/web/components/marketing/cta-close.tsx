@@ -35,7 +35,7 @@ export const CtaClose = ({
   title,
 }: CtaCloseProps) => (
   <section
-    className="px-3 pt-10 pb-3 md:px-5 md:pt-16 md:pb-5"
+    className="px-4 pt-10 pb-4 md:px-5 md:pt-16 md:pb-5"
     data-section={section}
   >
     <div
