@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ChevronRightIcon } from "blode-icons-react";
+import { ArrowUpRightIcon, ChevronRightIcon } from "blode-icons-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -10,7 +10,6 @@ import { InstallCommand } from "@/components/marketing/install-command";
 import { MarketingHero } from "@/components/marketing/marketing-hero";
 import { MdxDemo } from "@/components/marketing/mdx-demo";
 import { ProofStats } from "@/components/marketing/proof-stats";
-import { Button } from "@/components/ui/button";
 import { MarketingShell } from "@/components/ui/marketing-shell";
 import { siteConfig } from "@/lib/config";
 import { HOME_FAQS } from "@/lib/home-faqs";
@@ -31,6 +30,7 @@ import {
   softwareApplicationNode,
   webPageNode,
 } from "@/lib/structured-data";
+import { cn } from "@/lib/utils";
 
 // The landing route and the legal pages it links to must navigate instantly.
 // e2e/web-instant.spec.ts guards the same routes with @next/playwright.
@@ -97,54 +97,79 @@ const READER_STATS = [
  * blode.co/edda serves this page as HTML without React, so the CTA is a plain
  * link. `public/landing.js` reports `cta_clicked` from the data attributes.
  */
-const PrimaryCta = ({
-  location,
-  size = "lg",
-}: {
-  location: string;
-  size?: "default" | "lg";
-}) => (
-  <Button asChild className="min-h-11 rounded-full" size={size}>
-    <a
-      data-cta-label={CTA_LABEL}
-      data-cta-location={location}
-      href={SIGNUP_HREF}
-    >
-      {CTA_LABEL}
-    </a>
-  </Button>
+const PrimaryCta = ({ location }: { location: string }) => (
+  <a
+    className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 font-medium text-[15px] text-primary-foreground tracking-tight outline-none transition-[filter,transform] duration-150 hover:brightness-95 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
+    data-cta-label={CTA_LABEL}
+    data-cta-location={location}
+    href={SIGNUP_HREF}
+  >
+    {CTA_LABEL}
+  </a>
 );
 
-const CodeMedia = ({ caption, code }: { caption: string; code: string }) => (
-  <figure className="overflow-hidden rounded-xl bg-surface">
-    <figcaption className="border-border border-b px-4 py-3 font-mono text-muted-foreground text-xs">
+/** Every secondary action on the page: a text link with a trailing chevron. */
+const secondaryLink =
+  "group inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-[15px] tracking-tight outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring";
+
+/** Captions that name a file, URL or call are code; anything else is prose. */
+const MediaPanel = ({
+  caption,
+  children,
+  code = true,
+}: {
+  caption: string;
+  children: ReactNode;
+  code?: boolean;
+}) => (
+  <figure className="panel">
+    <figcaption
+      className={cn(
+        "px-6 pt-6 text-muted-foreground text-xs md:px-10 md:pt-8",
+        code && "font-mono"
+      )}
+    >
       {caption}
     </figcaption>
-    <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 md:text-sm">
-      <code>{code}</code>
-    </pre>
+    {children}
   </figure>
 );
 
+const codeBlock =
+  "overflow-x-auto px-6 pt-4 pb-6 font-mono text-[13px] leading-7 md:px-10 md:pb-8 md:text-sm";
+
+const CodeMedia = ({
+  caption,
+  code,
+  prose = false,
+}: {
+  caption: string;
+  code: string;
+  prose?: boolean;
+}) => (
+  <MediaPanel caption={caption} code={!prose}>
+    <pre className={codeBlock}>
+      <code>{code}</code>
+    </pre>
+  </MediaPanel>
+);
+
 const DiffMedia = () => (
-  <figure className="overflow-hidden rounded-xl bg-surface">
-    <figcaption className="border-border border-b px-4 py-3 font-mono text-muted-foreground text-xs">
-      docs/quickstart.mdx
-    </figcaption>
-    <pre className="overflow-x-auto py-4 font-mono text-[13px] leading-6 md:text-sm">
-      <code className="block px-4">## Publish</code>
-      <code className="block bg-red-500/10 px-4">
+  <MediaPanel caption="docs/quickstart.mdx">
+    <pre className="overflow-x-auto pt-4 pb-6 font-mono text-[13px] leading-7 md:pb-8 md:text-sm">
+      <code className="block px-6 md:px-10">## Publish</code>
+      <code className="block bg-red-500/10 px-6 text-red-700 md:px-10 dark:text-red-300">
         <span aria-hidden="true">- </span>
         <span className="sr-only">Removed: </span>
         Run `edda push`.
       </code>
-      <code className="block bg-emerald-500/10 px-4">
+      <code className="block bg-emerald-500/10 px-6 text-emerald-800 md:px-10 dark:text-emerald-300">
         <span aria-hidden="true">+ </span>
         <span className="sr-only">Added: </span>
         Run `edda push docs`.
       </code>
     </pre>
-  </figure>
+  </MediaPanel>
 );
 
 const breadcrumbLink =
@@ -158,14 +183,14 @@ const breadcrumbLink =
  */
 const Breadcrumb = () => (
   <nav aria-label="Breadcrumb">
-    <ol className="flex flex-wrap items-center justify-center gap-2 text-muted-foreground text-sm">
+    <ol className="flex flex-wrap items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
       <li>
         <a className={breadcrumbLink} href="https://blode.co" rel="author">
           Matthew Blode
         </a>
       </li>
       <li aria-hidden="true">
-        <ChevronRightIcon className="size-3.5" />
+        <ChevronRightIcon className="size-3 opacity-60" />
       </li>
       <li>
         <a className={breadcrumbLink} href="https://blode.co/projects">
@@ -173,7 +198,7 @@ const Breadcrumb = () => (
         </a>
       </li>
       <li aria-hidden="true">
-        <ChevronRightIcon className="size-3.5" />
+        <ChevronRightIcon className="size-3 opacity-60" />
       </li>
       <li aria-current="page" className="text-foreground">
         Edda
@@ -222,6 +247,7 @@ const features: { description: string; media: ReactNode; title: string }[] = [
     media: (
       <CodeMedia
         caption="With the GitHub App"
+        prose
         code={
           "git switch main\ngit merge update-quickstart\ngit push\n# deployed to acme.blode.md"
         }
@@ -242,22 +268,17 @@ export default function HomePage() {
         description={HOME_SUBHEAD}
         eyebrow={<Breadcrumb />}
         secondary={
-          <>
-            <Link
-              className={`${textLink} inline-flex min-h-11 items-center text-sm`}
-              data-cta-location="home_hero_secondary"
-              href="/docs"
-            >
-              Read the docs
-            </Link>
-            <Link
-              className={`${textLink} inline-flex min-h-11 items-center text-sm`}
-              data-cta-location="home_hero_migrate"
-              href="/docs/guides/migrate-from-mintlify"
-            >
-              Moving from Mintlify?
-            </Link>
-          </>
+          <Link
+            className={secondaryLink}
+            data-cta-location="home_hero_secondary"
+            href="/docs"
+          >
+            Read the docs
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
         }
         title={HOME_HEADLINE}
       >
@@ -266,20 +287,25 @@ export default function HomePage() {
 
       <section
         aria-labelledby="new-reader-title"
+        className="section-y bg-surface"
         data-section="agent-reader"
-        className="border-border border-t py-24 text-center md:py-32"
       >
         <div className="container" data-reveal suppressHydrationWarning>
           <h2
-            className="h-title mx-auto max-w-3xl text-balance font-semibold text-3xl md:text-5xl"
+            className="type-section max-w-3xl text-balance"
             id="new-reader-title"
           >
             Your majority reader is an agent
           </h2>
-          <div className="mt-12 md:mt-16">
+          <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
+            Agents arrive through .md pages, llms.txt and agent skills. Edda
+            ships all three on every deploy, and every Markdown page links to
+            the index before its first heading.
+          </p>
+          <div className="mt-16 md:mt-24">
             <ProofStats stats={READER_STATS} />
           </div>
-          <p className="mt-10 text-muted-foreground text-sm">
+          <p className="mt-14 text-[13px] text-muted-foreground md:mt-20">
             Source:{" "}
             <a
               className={textLink}
@@ -291,98 +317,88 @@ export default function HomePage() {
             </a>
             .
           </p>
-          <p className="measure mx-auto mt-8 text-balance md:text-lg">
-            Edda ships all three routes on every deploy, and every Markdown page
-            links to the index before its first heading.
-          </p>
-        </div>
-      </section>
-
-      <section
-        className="border-border border-t py-24 text-center md:py-32"
-        data-section="agents-draft"
-      >
-        <div className="container" data-reveal suppressHydrationWarning>
-          <h2 className="h-display text-balance font-semibold text-3xl md:text-5xl">
-            Agents draft. People merge.
-          </h2>
-          <p className="measure mx-auto mt-6 text-balance text-muted-foreground md:text-lg">
-            Most teams now have agents drafting docs changes, and most still
-            want a person to approve them. In Edda that approval is the pull
-            request you already review, and merging it is the publish. No second
-            editor, no sync job, no docs that lag the release.
-          </p>
         </div>
       </section>
 
       <section
         aria-labelledby="how-it-works-title"
-        className="scroll-mt-24 border-border border-t py-24 md:py-32"
+        className="section-y scroll-mt-(--header-height)"
         data-section="how-it-works"
         id="how-it-works"
       >
         <div className="container">
-          <h2
-            className="h-title mb-16 max-w-2xl text-balance font-semibold text-3xl md:mb-24 md:text-5xl"
-            id="how-it-works-title"
-          >
-            The merge is the deploy
-          </h2>
-          <FeatureRows items={features} />
+          <div className="max-w-3xl">
+            <h2 className="type-section text-balance" id="how-it-works-title">
+              The merge is the deploy
+            </h2>
+            <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
+              Agents can draft the change. A person approves it in the pull
+              request your team already reviews, and merging it publishes. No
+              second editor, no sync job, no docs that lag the release.
+            </p>
+          </div>
+          <div className="mt-20 md:mt-28">
+            <FeatureRows items={features} />
+          </div>
         </div>
       </section>
 
       <section
         aria-labelledby="pricing"
-        className="border-border border-t py-24 md:py-32"
+        className="section-y bg-surface"
         data-section="pricing"
       >
         <div className="container">
           <h2
-            className="h-title max-w-2xl scroll-mt-24 text-balance font-semibold text-3xl md:text-5xl"
+            className="type-section max-w-3xl scroll-mt-[calc(var(--header-height)+2rem)] text-balance"
             id="pricing"
           >
             Hosted or self-hosted
           </h2>
-          <p className="measure mt-4 text-muted-foreground md:text-lg">
+          <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
             No visual editor, plugin marketplace, SOC 2, SSO or SLA. Support is
             the founder.
           </p>
-          <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
-            <div className="flex flex-col items-start border-border border-t pt-8">
-              <p className="text-muted-foreground text-sm">$0 hosted</p>
-              <h3 className="mt-2 font-semibold text-2xl">No second editor</h3>
-              <p className="measure mt-3 text-muted-foreground">
+          <div className="mt-16 grid gap-14 md:mt-20 md:grid-cols-2 md:gap-12">
+            <div className="flex flex-col items-start border-foreground/10 border-t pt-8">
+              <h3 className="font-medium text-[17px] tracking-tight">Hosted</h3>
+              <p className="mt-3 font-semibold text-[clamp(3.5rem,2.5rem+3vw,5rem)] tabular-nums leading-none tracking-[-0.04em]">
+                $0
+              </p>
+              <p className="mt-5 max-w-[26rem] text-pretty text-[17px] text-muted-foreground leading-relaxed">
                 Unlimited projects, pages and seats. Custom domains, search, MDX
                 and API references included.
               </p>
-              <div className="mt-6">
-                <PrimaryCta location="home_pricing_hosted" size="default" />
+              <div className="mt-8">
+                <PrimaryCta location="home_pricing_hosted" />
               </div>
             </div>
-            <div className="flex flex-col items-start border-border border-t pt-8">
-              <p className="text-muted-foreground text-sm">MIT</p>
-              <h3 className="mt-2 font-semibold text-2xl">Your Postgres</h3>
-              <p className="measure mt-3 text-muted-foreground">
-                Self-host the same CLI and renderer on your Postgres. No licence
-                keys or telemetry.
+            <div className="flex flex-col items-start border-foreground/10 border-t pt-8">
+              <h3 className="font-medium text-[17px] tracking-tight">
+                Self-hosted
+              </h3>
+              <p className="mt-3 font-semibold text-[clamp(3.5rem,2.5rem+3vw,5rem)] leading-none tracking-[-0.04em]">
+                MIT
               </p>
-              <div className="mt-6">
-                <Button
-                  asChild
-                  className="min-h-11 rounded-full"
-                  variant="outline"
+              <p className="mt-5 max-w-[26rem] text-pretty text-[17px] text-muted-foreground leading-relaxed">
+                The same CLI and renderer on your Postgres. No licence keys or
+                telemetry.
+              </p>
+              <div className="mt-8 flex h-12 items-center">
+                <a
+                  className={secondaryLink}
+                  data-cta-location="home_pricing_self_hosted"
+                  href={siteConfig.links.github}
+                  rel="noopener noreferrer"
+                  target="_blank"
                 >
-                  <a
-                    data-cta-location="home_pricing_self_hosted"
-                    href={siteConfig.links.github}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    View the source on GitHub
-                    <ArrowRightIcon data-icon="inline-end" />
-                  </a>
-                </Button>
+                  View the source on GitHub
+                  <ArrowUpRightIcon
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
               </div>
             </div>
           </div>
@@ -391,33 +407,32 @@ export default function HomePage() {
 
       <section
         aria-labelledby="faq-title"
-        className="scroll-mt-24 border-border border-t py-24 md:py-32"
+        className="section-y scroll-mt-(--header-height)"
         data-section="faq"
         id="faq"
       >
-        <div className="container grid gap-12 md:grid-cols-[1fr_1.6fr] md:items-start">
-          <div className="min-w-0">
-            <h2
-              className="h-title text-balance font-semibold text-3xl md:text-5xl"
-              id="faq-title"
-            >
-              FAQ
+        <div className="container grid gap-12 md:grid-cols-12 md:items-start">
+          <div className="min-w-0 md:col-span-4">
+            <h2 className="type-section text-balance" id="faq-title">
+              Questions
             </h2>
-            <p className="mt-4 text-muted-foreground text-sm">
+            <p className="mt-4 text-[13px] text-muted-foreground">
               Last updated{" "}
               <time dateTime={HOME_UPDATED_AT}>{HOME_UPDATED_LABEL}</time>
             </p>
           </div>
-          <Faq items={HOME_FAQS} />
+          <div className="min-w-0 md:col-span-8">
+            <Faq items={HOME_FAQS} />
+          </div>
         </div>
       </section>
 
       <CtaClose
         action={<PrimaryCta location="home_close" />}
         command={<InstallCommand commands={INSTALL_COMMANDS} />}
-        description="Give it docs it can navigate, from the commit you merged."
+        description="Connect GitHub and every merge to main deploys. Prefer a terminal? Four commands get you there."
         section="cta-close"
-        title="Your next reader is an agent."
+        title="Publish your docs on the next merge"
       />
     </MarketingShell>
   );

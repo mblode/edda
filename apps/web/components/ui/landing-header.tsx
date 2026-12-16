@@ -1,4 +1,4 @@
-import { FileTextIcon } from "blode-icons-react";
+import { FileTextIcon, MenuIcon } from "blode-icons-react";
 
 import { siteConfig } from "@/lib/config";
 import { platformUrl } from "@/lib/marketing-site";
@@ -10,63 +10,69 @@ const links = [
   { href: siteConfig.links.github, label: "GitHub" },
 ];
 
-/** /edda serves HTML without React hydration. Keep every control native. */
+const ACCOUNT_HREF = "https://blode.md/oauth/consent";
+
+const navLink =
+  "rounded-full px-3 py-1.5 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+
+/**
+ * /edda serves HTML without React hydration, so every control is native:
+ * the mobile menu is a `<details>` disclosure. Visually matches
+ * MarketingHeader on the React pages.
+ */
 export const LandingHeader = () => (
-  <header className="fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4">
-    <div className="relative flex w-full max-w-[1200px] items-center justify-between rounded-full border border-border/60 bg-background/95 py-2 pr-2 pl-5">
+  <header className="fixed inset-x-0 top-0 z-40 border-foreground/8 border-b bg-background/80 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/70">
+    <div className="container relative flex h-(--header-height) items-center justify-between gap-4">
       <a
-        className="flex items-center gap-1.5 font-semibold"
-        href={siteConfig.links.marketing}
         aria-label="Edda home"
+        className="-ml-1 flex min-h-11 items-center gap-1.5 rounded-md px-1 font-semibold text-[15px] tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        href={siteConfig.links.marketing}
       >
-        <FileTextIcon className="size-4" />
+        <FileTextIcon aria-hidden="true" className="size-4" />
         Edda
       </a>
-      <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+      <nav
+        aria-label="Primary"
+        className="-translate-x-1/2 absolute left-1/2 hidden items-center gap-1 md:flex"
+      >
         {links.map((link) => (
-          <a
-            className="rounded-full px-3 py-2 text-sm hover:bg-muted"
-            key={link.href}
-            href={link.href}
-          >
+          <a className={navLink} href={link.href} key={link.href}>
             {link.label}
           </a>
         ))}
       </nav>
-      <div className="flex items-center gap-2">
-        <a
-          className="hidden px-3 py-2 text-sm sm:inline-flex"
-          href="https://blode.md/oauth/consent"
-        >
+      <div className="flex items-center gap-1">
+        <a className={`${navLink} hidden sm:inline-flex`} href={ACCOUNT_HREF}>
           Log in
         </a>
         <a
-          className="relative rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background after:absolute after:-inset-y-1 after:inset-x-0"
+          className="relative inline-flex h-8 items-center rounded-full bg-foreground px-4 font-medium text-[13px] text-background outline-none transition-opacity after:absolute after:-inset-y-1.5 after:inset-x-0 hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           data-cta-location="header"
-          href="https://blode.md/oauth/consent"
+          href={ACCOUNT_HREF}
         >
           Sign up
         </a>
-        <details className="md:hidden">
-          <summary className="cursor-pointer rounded-full px-3 py-2 text-sm">
-            Menu
+        <details className="group md:hidden">
+          <summary className="-mr-2 ml-1 flex size-11 list-none items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <MenuIcon aria-hidden="true" className="size-5" />
+            <span className="sr-only">Menu</span>
           </summary>
           <nav
             aria-label="Mobile"
-            className="absolute inset-x-0 top-full mt-2 flex flex-col rounded-2xl border border-border bg-background p-4 shadow-lg"
+            className="absolute inset-x-0 top-full flex flex-col border-foreground/8 border-b bg-background px-4 pt-2 pb-6"
           >
             {links.map((link) => (
               <a
-                className="rounded-lg p-3 hover:bg-muted"
-                key={link.href}
+                className="flex min-h-12 items-center border-foreground/8 border-b font-medium text-lg tracking-tight"
                 href={link.href}
+                key={link.href}
               >
                 {link.label}
               </a>
             ))}
             <a
-              className="rounded-lg p-3 hover:bg-muted"
-              href="https://blode.md/oauth/consent"
+              className="flex min-h-12 items-center font-medium text-lg tracking-tight"
+              href={ACCOUNT_HREF}
             >
               Log in
             </a>

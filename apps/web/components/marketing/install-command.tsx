@@ -12,7 +12,7 @@ export const InstallCommand = ({ commands }: InstallCommandProps) => (
   <div className="flex flex-col gap-4">
     {commands.map((item) => (
       <div
-        className="rounded-xl bg-surface p-4 font-mono text-sm md:p-5"
+        className="rounded-[1.25rem] bg-background p-4 font-mono text-[13px] ring-1 ring-foreground/8 md:p-5"
         data-copy-scope
         key={item.label}
       >
@@ -20,7 +20,7 @@ export const InstallCommand = ({ commands }: InstallCommandProps) => (
           <span className="text-muted-foreground text-xs">{item.label}</span>
           <button
             aria-label={`Copy ${item.label} commands`}
-            className="relative inline-flex h-8 min-w-20 items-center justify-center rounded-md border border-border px-3 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring after:absolute after:-inset-2"
+            className="relative inline-flex h-8 min-w-20 items-center justify-center rounded-full border border-foreground/12 px-3 text-[13px] outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring after:absolute after:-inset-2"
             data-copy-command={item.command}
             data-copy-label="Copy"
             data-copy-variant={item.label.toLowerCase()}
@@ -31,7 +31,7 @@ export const InstallCommand = ({ commands }: InstallCommandProps) => (
         </div>
         <p
           aria-live="polite"
-          className="mb-2 min-h-5 font-sans text-muted-foreground text-xs"
+          className="mb-2 font-sans text-muted-foreground text-xs empty:sr-only"
           data-copy-status
           role="status"
         />

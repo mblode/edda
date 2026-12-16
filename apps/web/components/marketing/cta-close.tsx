@@ -17,22 +17,17 @@ export const CtaClose = ({
   section,
   title,
 }: CtaCloseProps) => (
-  <section
-    className="border-border border-t py-24 md:py-32"
-    data-section={section}
-  >
+  <section className="section-y bg-surface" data-section={section}>
     <div className="container flex flex-col items-center text-center">
-      <h2 className="h-title max-w-3xl text-balance font-semibold text-3xl md:text-5xl">
-        {title}
-      </h2>
+      <h2 className="type-section max-w-3xl text-balance">{title}</h2>
       {description ? (
-        <p className="measure mt-4 text-balance text-muted-foreground md:text-lg">
+        <p className="lede mt-5 max-w-[34rem] text-balance text-muted-foreground">
           {description}
         </p>
       ) : null}
-      <div className="mt-8">{action}</div>
+      <div className="mt-9">{action}</div>
       {command ? (
-        <div className="mt-10 w-full max-w-xl text-left">{command}</div>
+        <div className="mt-14 w-full max-w-lg text-left">{command}</div>
       ) : null}
     </div>
   </section>

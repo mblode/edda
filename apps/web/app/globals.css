@@ -298,12 +298,67 @@
   letter-spacing: -0.01em;
 }
 
+/* Landing type steps. Inter's opsz axis switches to the Display cut at
+   these sizes, so tracking stays modest. Each step is one fluid size. */
+@utility type-hero {
+  font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@utility type-section {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-sub {
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@utility lede {
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+/* Landing section rhythm. Sections separate by tone, not by rules. */
+@utility section-y {
+  @apply py-24 md:py-36;
+}
+
+/* The one elevated surface on the landing page: the live demo. */
+@utility window {
+  @apply overflow-hidden rounded-[1.25rem] bg-background;
+  /* The hairline lives in the shadow stack: a ring utility would be
+     overwritten by it, since both are box-shadow. */
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 24px -8px rgb(0 0 0 / 0.08),
+    0 40px 80px -24px rgb(0 0 0 / 0.14);
+
+  @variant dark {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+}
+
+/* Flat code panel for feature media. Same radius as the window. */
+@utility panel {
+  @apply overflow-hidden rounded-[1.25rem] bg-surface;
+}
+
 @utility measure {
   max-width: 65ch;
 }
 
 @utility footer-link {
-  @apply flex h-7 items-center pointer-coarse:h-11 text-muted-foreground text-xs leading-5 tracking-tight transition-colors hover:text-foreground;
+  @apply flex h-8 items-center pointer-coarse:h-11 text-muted-foreground text-[13px] leading-5 transition-colors hover:text-foreground;
 }
 
 @utility no-scrollbar {
@@ -574,8 +629,14 @@
     }
   }
 
-  .mdx-demo-nojs {
+  .mdx-demo-nojs,
+  .mdx-demo-hint {
     display: none;
+  }
+
+  /* landing.js sets data-ready once the editor is live. */
+  [data-mdx-demo][data-ready] .mdx-demo-hint {
+    display: block;
   }
 
   @media (scripting: none) {

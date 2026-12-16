@@ -21,20 +21,18 @@ export const MarketingHero = ({
   secondary,
   title,
 }: MarketingHeroProps) => (
-  <section className="pt-[calc(var(--header-height)+2.5rem)] pb-16 md:pt-[calc(var(--header-height)+5rem)] md:pb-24">
+  <section className="overflow-x-clip pt-[calc(var(--header-height)+3.5rem)] pb-24 md:pt-[calc(var(--header-height)+6.5rem)] md:pb-36">
     <div className="container flex flex-col items-center text-center">
-      {eyebrow ? <div className="mb-6">{eyebrow}</div> : null}
-      <h1 className="h-display max-w-4xl text-balance font-semibold text-5xl sm:text-6xl md:text-7xl">
-        {title}
-      </h1>
-      <p className="mt-6 max-w-xl text-balance text-base text-muted-foreground md:text-lg">
+      {eyebrow ? <div className="mb-5 md:mb-7">{eyebrow}</div> : null}
+      <h1 className="type-hero max-w-4xl text-balance">{title}</h1>
+      <p className="lede mt-5 max-w-[36rem] text-balance text-muted-foreground md:mt-6">
         {description}
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+      <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
         {action}
         {secondary}
       </div>
     </div>
-    {children ? <div className="mt-14 md:mt-20">{children}</div> : null}
+    {children ? <div className="mt-16 md:mt-24">{children}</div> : null}
   </section>
 );

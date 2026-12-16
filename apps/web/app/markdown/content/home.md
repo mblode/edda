@@ -8,7 +8,6 @@ Last updated: 22 September 2026
 
 - [Connect GitHub to publish](https://blode.md/oauth/consent)
 - [Read the docs](https://blode.co/edda/docs)
-- [Moving from Mintlify?](https://blode.co/edda/docs/guides/migrate-from-mintlify)
 
 ## MDX in, HTML and Markdown out
 
@@ -64,13 +63,11 @@ Read the [CLI guide](/docs/cli/overview).
 
 Source: [Mintlify, 2026 State of Knowledge Report](https://www.mintlify.com/state-of-knowledge/2026).
 
-Edda ships all three routes on every deploy, and every Markdown page links to the index before its first heading.
-
-## Agents draft. People merge.
-
-Most teams now have agents drafting docs changes, and most still want a person to approve them. In Edda that approval is the pull request you already review, and merging it is the publish. No second editor, no sync job, no docs that lag the release.
+Agents arrive through `.md` pages, `llms.txt` and agent skills. Edda ships all three on every deploy, and every Markdown page links to the index before its first heading.
 
 ## The merge is the deploy
+
+Agents can draft the change. A person approves it in the pull request your team already reviews, and merging it publishes. No second editor, no sync job, no docs that lag the release.
 
 ### Indexed Markdown on every page
 
@@ -92,10 +89,10 @@ The GitHub App deploys on every push to `main`, so the docs change ships the day
 
 No visual editor, plugin marketplace, SOC 2, SSO or SLA. Support is the founder.
 
-- **No second editor:** $0 hosted. Unlimited projects, pages and seats. Custom domains, search, MDX and API references included. [Connect GitHub to publish](https://blode.md/oauth/consent)
-- **Your Postgres:** MIT. Self-host the same CLI and renderer on your Postgres. No licence keys or telemetry. [View the source on GitHub](https://github.com/mblode/edda)
+- **Hosted:** $0. Unlimited projects, pages and seats. Custom domains, search, MDX and API references included. [Connect GitHub to publish](https://blode.md/oauth/consent)
+- **Self-hosted:** MIT. The same CLI and renderer on your Postgres. No licence keys or telemetry. [View the source on GitHub](https://github.com/mblode/edda)
 
-## FAQ
+## Questions
 
 **What is Edda?**
 Edda is a docs platform for teams that keep MDX in git. Every merge publishes an HTML site for people and, for agents, llms.txt, a Markdown copy of every page and WebMCP tools. Hosting is $0 and the source is MIT.
@@ -117,9 +114,9 @@ Not in Edda yet. Agents fetch server-side and run no JavaScript, so PostHog coun
 **What does Edda cost?**
 Hosted Edda is $0 with unlimited projects, pages and seats, including custom domains, search, MDX and API references. You do not get a visual editor, a plugin marketplace, SOC 2, SSO or an SLA, and support is the founder. The CLI and renderer are MIT if you self-host.
 
-## Your next reader is an agent.
+## Publish your docs on the next merge
 
-Give it docs it can navigate, from the commit you merged.
+Connect GitHub and every merge to main deploys. Prefer a terminal? Four commands get you there.
 
 [Connect GitHub to publish](https://blode.md/oauth/consent), or install the CLI and publish from your terminal:
 
