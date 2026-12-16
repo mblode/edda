@@ -5,7 +5,12 @@ import Link from "next/link";
 import { secondaryLink } from "@/components/marketing/home/shared";
 import { cn } from "@/lib/utils";
 
-const STATEMENT = "No second editor. On purpose.";
+/** "No second editor. On purpose." Each sentence keeps to one line on wide
+ * screens; `start` is the index of its first word, for the stagger. */
+const SENTENCES = [
+  { start: 0, text: "No second editor." },
+  { start: 3, text: "On purpose." },
+];
 
 /** Registration marks inset from each corner of the band. */
 const MARKS = [
@@ -46,17 +51,27 @@ export const StatementSection = () => (
         Positioning
       </p>
       <h2
-        className="statement-type mt-8 max-w-[11ch] text-balance md:mt-10"
+        className="statement-type mt-8 md:mt-10"
         data-words
         id="statement-title"
         suppressHydrationWarning
       >
-        {STATEMENT.split(" ").map((word, index, words) => (
-          <span key={word}>
-            <span data-word style={{ "--word": index } as CSSProperties}>
-              {word}
+        {SENTENCES.map((sentence, index) => (
+          <span key={sentence.text}>
+            {index > 0 ? " " : null}
+            <span className="md:whitespace-nowrap">
+              {sentence.text.split(" ").map((word, offset, words) => (
+                <span key={word}>
+                  <span
+                    data-word
+                    style={{ "--word": sentence.start + offset } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                  {offset < words.length - 1 ? " " : null}
+                </span>
+              ))}
             </span>
-            {index < words.length - 1 ? " " : null}
           </span>
         ))}
       </h2>

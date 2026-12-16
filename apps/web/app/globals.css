@@ -760,6 +760,237 @@
 }
 
 /* ==== HERO (agent: hero) ==== */
+@layer components {
+  /* H1: Inter Display at a medium weight, tight and close-set. The muted
+     tail is a span, so the heading reads as one sentence. */
+  .hero-title {
+    font-size: clamp(2.875rem, 1.35rem + 5.6vw, 5.75rem);
+    font-weight: 560;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  /* Breadcrumb as a quiet chip. */
+  .hero-crumbs {
+    border: 1px solid var(--border);
+    background-color: color-mix(in oklab, var(--surface) 55%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  }
+
+  .hero-crumb-dot,
+  .hero-live::before {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: #efee77;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+  }
+
+  .dark .hero-crumb-dot,
+  .dark .hero-live::before {
+    box-shadow: none;
+  }
+
+  /* Soft accent wash behind the top edge of the demo, fading to the page. */
+  .hero-wash {
+    position: absolute;
+    inset-inline: 0;
+    top: -16rem;
+    z-index: -1;
+    height: 44rem;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        44% 46% at 50% 42%,
+        rgb(239 238 119 / 0.28),
+        rgb(239 238 119 / 0.1) 45%,
+        rgb(239 238 119 / 0) 72%
+      ),
+      radial-gradient(
+        70% 40% at 50% 40%,
+        color-mix(in oklab, var(--surface) 70%, transparent),
+        transparent 75%
+      );
+  }
+
+  .dark .hero-wash {
+    background: radial-gradient(
+      44% 46% at 50% 42%,
+      rgb(239 238 119 / 0.07),
+      rgb(239 238 119 / 0.025) 45%,
+      transparent 72%
+    );
+  }
+
+  /* Demo window chrome. */
+  .hero-chrome-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: rgb(0 0 0 / 0.1);
+  }
+
+  .dark .hero-chrome-dot {
+    background-color: rgb(255 255 255 / 0.14);
+  }
+
+  .hero-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--muted-foreground);
+
+    &::before {
+      content: "";
+    }
+  }
+
+  /* The status only claims "live" once landing.js has made the editor live. */
+  [data-mdx-demo]:not([data-ready]) .hero-live {
+    visibility: hidden;
+  }
+
+  .hero-pane-tag {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  /* The source pane reads as source: a very faint warm tint. */
+  .hero-editor {
+    background-color: color-mix(in oklab, var(--surface) 55%, var(--background));
+  }
+
+  .dark .hero-editor {
+    background-color: oklch(0.185 0.003 90);
+  }
+
+  .hero-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent)
+      transparent;
+  }
+
+  .hero-fade {
+    mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  }
+
+  .hero-md {
+    max-height: 18rem;
+  }
+
+  /* Desktop: one fixed window height so the three panes balance and scroll
+     inside. */
+  @media (width >= 64rem) {
+    .hero-window-body {
+      height: 520px;
+    }
+
+    .hero-outputs {
+      display: grid;
+      grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .hero-md {
+      max-height: none;
+    }
+  }
+
+  /* Format marquee: slow, linear, masked at the edges. */
+  .hero-marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 12%,
+      #000 88%,
+      transparent
+    );
+  }
+
+  .hero-marquee-track {
+    display: flex;
+    width: max-content;
+  }
+
+  .hero-marquee-list {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 2rem;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+
+    & > li {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    & > li::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      margin-inline: 1.375rem;
+      border-radius: 9999px;
+      background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-marquee-track {
+      animation: hero-marquee 50s linear infinite;
+    }
+
+    .hero-marquee:hover .hero-marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-marquee {
+      mask-image: none;
+    }
+
+    .hero-marquee-track {
+      width: auto;
+    }
+
+    .hero-marquee-list {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      justify-content: center;
+      white-space: normal;
+
+      &[data-copy] {
+        display: none;
+      }
+
+      & > li:last-child::after {
+        display: none;
+      }
+    }
+  }
+}
+
+@keyframes hero-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
 /* ==== END HERO ==== */
 
 /* ==== FEATURES (agent: features) ==== */
