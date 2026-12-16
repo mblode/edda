@@ -55,6 +55,8 @@ Install the CLI, then publish your first page.
 Read the [CLI guide](/docs/cli/overview).
 ```
 
+Built in on every Edda site: `/llms.txt`, `/llms-full.txt`, `/quickstart.md`, `/.well-known/skills`, the WebMCP tools `search_docs`, `read_page`, `get_site_overview`, `read_skill` and `navigate_page`, `Accept: text/markdown`, `docs.json` and MDX.
+
 ## Your majority reader is an agent
 
 - **257M** agent requests vs 131M human page loads, across Mintlify-hosted docs in August 2026

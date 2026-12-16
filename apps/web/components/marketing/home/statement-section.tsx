@@ -5,8 +5,8 @@ import type { CSSProperties } from "react";
 import { secondaryLink } from "@/components/marketing/home/shared";
 import { cn } from "@/lib/utils";
 
-/** "No second editor. On purpose." Each sentence keeps to one line on wide
- * screens; `start` is the index of its first word, for the stagger. */
+/** "No second editor. On purpose." Each sentence starts its own line and keeps
+ * to one line on wide screens; `start` is the index of its first word, for the stagger. */
 const SENTENCES = [
   { start: 0, text: "No second editor." },
   { start: 3, text: "On purpose." },
@@ -57,7 +57,7 @@ export const StatementSection = () => (
         suppressHydrationWarning
       >
         {SENTENCES.map((sentence, index) => (
-          <span key={sentence.text}>
+          <span className="block text-balance" key={sentence.text}>
             {index > 0 ? " " : null}
             <span className="md:whitespace-nowrap">
               {sentence.text.split(" ").map((word, offset, words) => (
