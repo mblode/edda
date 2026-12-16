@@ -288,6 +288,12 @@
   @apply 3xl:max-w-screen-2xl mx-auto max-w-[1400px] px-4 lg:px-8;
 }
 
+/* The landing page's one column: 72rem of content, the demo's width, so the
+   header, demo, sections and footer share both edges at every width. */
+@utility container-landing {
+  @apply mx-auto w-full max-w-[calc(72rem+4rem)] px-4 lg:px-8;
+}
+
 @utility h-display {
   line-height: 0.95;
   letter-spacing: -0.02em;

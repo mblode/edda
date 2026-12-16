@@ -22,7 +22,7 @@ export const MarketingHero = ({
   title,
 }: MarketingHeroProps) => (
   <section className="overflow-x-clip pt-[calc(var(--header-height)+3.5rem)] pb-24 md:pt-[calc(var(--header-height)+6.5rem)] md:pb-36">
-    <div className="container flex flex-col items-center text-center">
+    <div className="container-landing flex flex-col items-center text-center">
       {eyebrow ? <div className="mb-5 md:mb-7">{eyebrow}</div> : null}
       <h1 className="type-hero max-w-4xl text-balance">{title}</h1>
       <p className="lede mt-5 max-w-[36rem] text-balance text-muted-foreground md:mt-6">

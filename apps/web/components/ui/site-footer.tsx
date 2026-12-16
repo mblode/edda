@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { siteConfig } from "@/lib/config";
 import { PRODUCT_ONE_LINER, platformUrl } from "@/lib/marketing-site";
+import { cn } from "@/lib/utils";
 
 const renderLink = ({
   label,
@@ -47,7 +48,12 @@ export const SiteFooter = ({
   staticLanding?: boolean;
 }) => (
   <footer className="border-foreground/8 border-t">
-    <div className="container py-16 md:py-20">
+    <div
+      className={cn(
+        staticLanding ? "container-landing" : "container",
+        "py-16 md:py-20"
+      )}
+    >
       <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
         <div className="col-span-2 md:col-span-4">
           <a

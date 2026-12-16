@@ -26,7 +26,7 @@ const paneHeader =
  * `hidden` and `readOnly`, so those elements suppress the hydration warning.
  */
 export const MdxDemo = () => (
-  <div className="container" data-mdx-demo suppressHydrationWarning>
+  <div className="container-landing" data-mdx-demo suppressHydrationWarning>
     <h2 className="sr-only">Live example: MDX in, HTML and Markdown out</h2>
     <div className="window mx-auto grid max-w-6xl text-left lg:grid-cols-2">
       <div className="flex min-w-0 flex-col border-foreground/8 border-b bg-surface lg:border-r lg:border-b-0">

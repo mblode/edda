@@ -22,7 +22,7 @@ const navLink =
  */
 export const LandingHeader = () => (
   <header className="fixed inset-x-0 top-0 z-40 border-foreground/8 border-b bg-background/80 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/70">
-    <div className="container relative flex h-(--header-height) items-center justify-between gap-4">
+    <div className="container-landing relative flex h-(--header-height) items-center justify-between gap-4">
       <a
         aria-label="Edda home"
         className="-ml-1 flex min-h-11 items-center gap-1.5 rounded-md px-1 font-semibold text-[15px] tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"

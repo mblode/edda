@@ -43,8 +43,7 @@ export const metadata = pageMetadata({
 });
 
 /** Date of the latest substantive homepage edit. */
-const HOME_UPDATED_AT = "2026-09-22";
-const HOME_UPDATED_LABEL = "22 September 2026";
+const HOME_UPDATED_AT = "2026-12-16";
 
 /** The one primary action. Same label everywhere it repeats. */
 const CTA_LABEL = "Connect GitHub to publish";
@@ -136,7 +135,7 @@ const MediaPanel = ({
 );
 
 const codeBlock =
-  "overflow-x-auto px-6 pt-4 pb-6 font-mono text-[13px] leading-7 md:px-10 md:pb-8 md:text-sm";
+  "whitespace-pre-wrap break-words px-6 pt-4 pb-6 font-mono text-[13px] leading-7 md:px-10 md:pb-8 md:text-sm";
 
 const CodeMedia = ({
   caption,
@@ -224,7 +223,7 @@ const features: { description: string; media: ReactNode; title: string }[] = [
   },
   {
     description:
-      "Every page registers five WebMCP tools (search_docs, read_page, get_site_overview, read_skill, navigate_page), so an agent driving a browser tab reads your docs through typed calls.",
+      "Every page registers five WebMCP tools, so an agent in a browser tab can search and read your docs through typed calls.",
     media: (
       <CodeMedia
         caption="document.modelContext.getTools()"
@@ -237,7 +236,7 @@ const features: { description: string; media: ReactNode; title: string }[] = [
   },
   {
     description:
-      "Whether a person or an agent wrote it, a docs change is a diff your team approves beside the code it describes.",
+      "A docs change is a diff, so it can go in the same pull request as the code it describes, and your team approves them together.",
     media: <DiffMedia />,
     title: "Review in the pull request",
   },
@@ -290,7 +289,7 @@ export default function HomePage() {
         className="section-y bg-surface"
         data-section="agent-reader"
       >
-        <div className="container" data-reveal suppressHydrationWarning>
+        <div className="container-landing" data-reveal suppressHydrationWarning>
           <h2
             className="type-section max-w-3xl text-balance"
             id="new-reader-title"
@@ -298,9 +297,8 @@ export default function HomePage() {
             Your majority reader is an agent
           </h2>
           <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
-            Agents arrive through .md pages, llms.txt and agent skills. Edda
-            ships all three on every deploy, and every Markdown page links to
-            the index before its first heading.
+            Every Edda site serves the formats agents ask for: .md pages,
+            llms.txt and an agent skill.
           </p>
           <div className="mt-16 md:mt-24">
             <ProofStats stats={READER_STATS} />
@@ -326,15 +324,14 @@ export default function HomePage() {
         data-section="how-it-works"
         id="how-it-works"
       >
-        <div className="container">
+        <div className="container-landing">
           <div className="max-w-3xl">
             <h2 className="type-section text-balance" id="how-it-works-title">
               The merge is the deploy
             </h2>
             <p className="lede mt-5 max-w-[36rem] text-pretty text-muted-foreground">
-              Agents can draft the change. A person approves it in the pull
-              request your team already reviews, and merging it publishes. No
-              second editor, no sync job, no docs that lag the release.
+              Your docs live in the repo as MDX, so they go through the same
+              review and deploy as your code.
             </p>
           </div>
           <div className="mt-20 md:mt-28">
@@ -348,7 +345,7 @@ export default function HomePage() {
         className="section-y bg-surface"
         data-section="pricing"
       >
-        <div className="container">
+        <div className="container-landing">
           <h2
             className="type-section max-w-3xl scroll-mt-[calc(var(--header-height)+2rem)] text-balance"
             id="pricing"
@@ -411,15 +408,11 @@ export default function HomePage() {
         data-section="faq"
         id="faq"
       >
-        <div className="container grid gap-12 md:grid-cols-12 md:items-start">
+        <div className="container-landing grid gap-12 md:grid-cols-12 md:items-start">
           <div className="min-w-0 md:col-span-4">
             <h2 className="type-section text-balance" id="faq-title">
               Questions
             </h2>
-            <p className="mt-4 text-[13px] text-muted-foreground">
-              Last updated{" "}
-              <time dateTime={HOME_UPDATED_AT}>{HOME_UPDATED_LABEL}</time>
-            </p>
           </div>
           <div className="min-w-0 md:col-span-8">
             <Faq items={HOME_FAQS} />
@@ -430,7 +423,7 @@ export default function HomePage() {
       <CtaClose
         action={<PrimaryCta location="home_close" />}
         command={<InstallCommand commands={INSTALL_COMMANDS} />}
-        description="Connect GitHub and every merge to main deploys. Prefer a terminal? Four commands get you there."
+        description="Connect GitHub and every merge to main deploys. Or publish from your terminal with the CLI."
         section="cta-close"
         title="Publish your docs on the next merge"
       />

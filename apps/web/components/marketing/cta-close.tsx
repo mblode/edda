@@ -18,7 +18,7 @@ export const CtaClose = ({
   title,
 }: CtaCloseProps) => (
   <section className="section-y bg-surface" data-section={section}>
-    <div className="container flex flex-col items-center text-center">
+    <div className="container-landing flex flex-col items-center text-center">
       <h2 className="type-section max-w-3xl text-balance">{title}</h2>
       {description ? (
         <p className="lede mt-5 max-w-[34rem] text-balance text-muted-foreground">

@@ -1,10 +1,10 @@
 # Docs agents can navigate
 
-> Agents now read more docs than people do, so every merge publishes HTML for people and indexed Markdown for agents from the same commit.
+> Agents now read more docs than people do, and every merge to main publishes your MDX as HTML for people and indexed Markdown for agents.
 
 Edda, knowledge docs for agents. Hosted is $0. The CLI and renderer are MIT.
 
-Last updated: 22 September 2026
+Last updated: 16 December 2026
 
 - [Connect GitHub to publish](https://blode.md/oauth/consent)
 - [Read the docs](https://blode.co/edda/docs)
@@ -63,11 +63,11 @@ Read the [CLI guide](/docs/cli/overview).
 
 Source: [Mintlify, 2026 State of Knowledge Report](https://www.mintlify.com/state-of-knowledge/2026).
 
-Agents arrive through `.md` pages, `llms.txt` and agent skills. Edda ships all three on every deploy, and every Markdown page links to the index before its first heading.
+Every Edda site serves the formats agents ask for: `.md` pages, `llms.txt` and an agent skill.
 
 ## The merge is the deploy
 
-Agents can draft the change. A person approves it in the pull request your team already reviews, and merging it publishes. No second editor, no sync job, no docs that lag the release.
+Your docs live in the repo as MDX, so they go through the same review and deploy as your code.
 
 ### Indexed Markdown on every page
 
@@ -75,11 +75,11 @@ Each page has a `.md` twin that opens with a link to `llms.txt`, so an agent tha
 
 ### Tools for browser agents
 
-Every page registers five WebMCP tools (`search_docs`, `read_page`, `get_site_overview`, `read_skill`, `navigate_page`), so an agent driving a browser tab reads your docs through typed calls.
+Every page registers five WebMCP tools (`search_docs`, `read_page`, `get_site_overview`, `read_skill`, `navigate_page`), so an agent in a browser tab can search and read your docs through typed calls.
 
 ### Review in the pull request
 
-Whether a person or an agent wrote it, a docs change is a diff your team approves beside the code it describes.
+A docs change is a diff, so it can go in the same pull request as the code it describes, and your team approves them together.
 
 ### Publish on merge
 
@@ -98,7 +98,7 @@ No visual editor, plugin marketplace, SOC 2, SSO or SLA. Support is the founder.
 Edda is a docs platform for teams that keep MDX in git. Every merge publishes an HTML site for people and, for agents, llms.txt, a Markdown copy of every page and WebMCP tools. Hosting is $0 and the source is MIT.
 
 **How is Edda different from Mintlify?**
-Edda is the git path without the web editor or marketplace: the same MDX files, a smaller docs.json and one command to publish. Hosted Edda is $0, and you can self-host the MIT source. Moving over takes a docs.json rewrite, not a content rewrite.
+Edda keeps the git workflow and drops the web editor and marketplace: the same MDX files, a smaller docs.json and one command to publish. Hosted Edda is $0, and you can self-host the MIT source. Moving over takes a docs.json rewrite, not a content rewrite.
 [Migrate from Mintlify](https://blode.co/edda/docs/guides/migrate-from-mintlify)
 
 **What do agents get from an Edda site?**
@@ -116,9 +116,9 @@ Hosted Edda is $0 with unlimited projects, pages and seats, including custom dom
 
 ## Publish your docs on the next merge
 
-Connect GitHub and every merge to main deploys. Prefer a terminal? Four commands get you there.
+Connect GitHub and every merge to main deploys. Or publish from your terminal with the CLI.
 
-[Connect GitHub to publish](https://blode.md/oauth/consent), or install the CLI and publish from your terminal:
+[Connect GitHub to publish](https://blode.md/oauth/consent), or install the CLI:
 
 ```bash
 npm i -g edda-docs
