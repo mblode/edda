@@ -20,7 +20,7 @@ test("landing page renders primary CTA", async ({ page }) => {
     page.getByRole("heading", { name: "The merge is the deploy" })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Agents draft. People merge." })
+    page.getByRole("heading", { name: "Your majority reader is an agent" })
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Mintlify, 2026 State of Knowledge Report" })
@@ -31,7 +31,7 @@ test("landing MDX demo renders edits as HTML and agent Markdown", async ({
   page,
 }) => {
   await page.goto("/");
-  const input = page.getByLabel("MDX in: docs/quickstart.mdx");
+  const input = page.getByLabel("MDX docs/quickstart.mdx");
   await expect(input).toBeEditable();
   await input.fill("# Hello\n\n<Tip>\nShip it.\n</Tip>");
   await expect(

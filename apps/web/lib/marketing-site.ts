@@ -36,7 +36,7 @@ export const HOME_HEADLINE = "Docs agents can navigate";
 
 /** Home subhead: why it matters and what changes, in one sentence. */
 export const HOME_SUBHEAD =
-  "Agents now read more docs than people do, so every merge publishes HTML for people and indexed Markdown for agents from the same commit.";
+  "Agents now read more docs than people do, and every merge to main publishes your MDX as HTML for people and indexed Markdown for agents.";
 
 /** Home `<title>`: the query first, then the brand. */
 export const HOME_TITLE = `Docs for AI agents, published on merge | ${SITE_NAME}`;

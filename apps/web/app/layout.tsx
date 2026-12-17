@@ -12,7 +12,9 @@ import {
 
 import "./globals.css";
 
+// opsz lets the browser switch to Inter Display at headline sizes.
 const inter = Inter({
+  axes: ["opsz"],
   display: "swap",
   subsets: ["latin"],
   variable: "--font-inter",
@@ -76,7 +78,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
     >
-      <body className="relative flex w-full flex-col justify-center scroll-smooth bg-background font-sans antialiased [--header-height:calc(var(--spacing)*16)]">
+      <body className="relative flex w-full flex-col justify-center scroll-smooth bg-background font-sans antialiased [--header-height:calc(var(--spacing)*14)]">
         <Providers>
           <WebMcpTools />
           {children}

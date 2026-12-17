@@ -1,7 +1,6 @@
 "use client";
 
 import { FileTextIcon } from "blode-icons-react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -19,7 +18,6 @@ import {
 import { SignupLink } from "@/components/ui/signup-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { siteConfig } from "@/lib/config";
-import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/docs", label: "Docs" },
@@ -30,40 +28,18 @@ const navLinks = [
 
 export const MarketingHeader = () => {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 16);
-  });
 
   return (
-    <motion.header
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4 transition-all duration-300",
-        scrolled ? "pt-3" : "pt-5"
-      )}
-    >
-      <div
-        className={cn(
-          "flex w-full max-w-[1200px] items-center justify-between rounded-full border pr-2 py-2 transition-all duration-300",
-          scrolled
-            ? "border-border/60 bg-background/80 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-xl"
-            : "border-transparent bg-transparent"
-        )}
-      >
-        <div className="flex items-center gap-1 pl-5">
-          <a
-            aria-label="Edda home"
-            className="flex items-center gap-1.5 rounded-full py-1 transition-opacity hover:opacity-70"
-            href={siteConfig.links.marketing}
-          >
-            <FileTextIcon className="size-4" />
-            <span className="font-semibold text-base leading-none tracking-tight">
-              Edda
-            </span>
-          </a>
-        </div>
+    <header className="fixed inset-x-0 top-0 z-40 border-foreground/8 border-b bg-background/80 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/70">
+      <div className="container relative flex h-(--header-height) items-center justify-between gap-4">
+        <a
+          aria-label="Edda home"
+          className="-ml-1 flex min-h-11 items-center gap-1.5 rounded-md px-1 font-semibold text-[15px] tracking-tight outline-none transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
+          href={siteConfig.links.marketing}
+        >
+          <FileTextIcon aria-hidden="true" className="size-4" />
+          Edda
+        </a>
         <nav
           aria-label="Primary"
           className="-translate-x-1/2 absolute left-1/2 hidden items-center gap-1 md:flex"
@@ -72,7 +48,7 @@ export const MarketingHeader = () => {
             link.external ? (
               <a
                 aria-label={`${link.label} (opens in new tab)`}
-                className="rounded-full px-3 py-1.5 text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground"
+                className="rounded-full px-3 py-1.5 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 href={link.href}
                 key={link.href}
                 rel="noopener noreferrer"
@@ -82,7 +58,7 @@ export const MarketingHeader = () => {
               </a>
             ) : (
               <Link
-                className="rounded-full px-3 py-1.5 text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground"
+                className="rounded-full px-3 py-1.5 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 href={link.href}
                 key={link.href}
               >
@@ -93,13 +69,13 @@ export const MarketingHeader = () => {
         </nav>
         <nav aria-label="Account" className="flex items-center gap-1">
           <LoginLink
-            className="hidden rounded-full px-3 py-1.5 text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+            className="hidden rounded-full px-3 py-1.5 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
             location="header_desktop"
           >
             Log in
           </LoginLink>
           <SignupLink
-            className="relative inline-flex h-8 items-center rounded-full bg-foreground px-4 font-medium text-background text-sm transition-opacity after:absolute after:-inset-y-1.5 after:inset-x-0 hover:opacity-90"
+            className="relative inline-flex h-8 items-center rounded-full bg-foreground px-4 font-medium text-[13px] text-background outline-none transition-opacity after:absolute after:-inset-y-1.5 after:inset-x-0 hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             location="header_desktop"
           >
             Sign up
@@ -108,7 +84,7 @@ export const MarketingHeader = () => {
             <SheetTrigger asChild>
               <Button
                 aria-label="Toggle menu"
-                className="ml-1 size-8 rounded-full md:hidden"
+                className="-mr-2 ml-1 size-11 rounded-full md:hidden"
                 size="icon"
                 variant="ghost"
               >
@@ -167,6 +143,6 @@ export const MarketingHeader = () => {
           </Sheet>
         </nav>
       </div>
-    </motion.header>
+    </header>
   );
 };

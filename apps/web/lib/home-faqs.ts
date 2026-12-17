@@ -14,7 +14,7 @@ export const HOME_FAQS: readonly FaqItem[] = [
   },
   {
     answer:
-      "Edda is the git path without the web editor or marketplace: the same MDX files, a smaller docs.json and one command to publish. Hosted Edda is $0, and you can self-host the MIT source. Moving over takes a docs.json rewrite, not a content rewrite.",
+      "Edda keeps the git workflow and drops the web editor and marketplace: the same MDX files, a smaller docs.json and one command to publish. Hosted Edda is $0, and you can self-host the MIT source. Moving over takes a docs.json rewrite, not a content rewrite.",
     links: [
       {
         href: "/docs/guides/migrate-from-mintlify",

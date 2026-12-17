@@ -18,7 +18,11 @@ const mirror = readFileSync(
   join(here, "../app/markdown/content/home.md"),
   "utf8"
 );
-const page = readFileSync(join(here, "../app/page.tsx"), "utf8");
+// The stats section renders the figures and the report link.
+const page = readFileSync(
+  join(here, "../components/marketing/home/reader-section.tsx"),
+  "utf8"
+);
 
 /** Mintlify's figures, exactly as the page and the mirror quote them. */
 const REPORT_FIGURES = ["257M", "131M", "83%", "0.11", "2.23"];

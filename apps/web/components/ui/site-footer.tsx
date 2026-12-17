@@ -2,7 +2,8 @@ import { FileTextIcon } from "blode-icons-react";
 import Link from "next/link";
 
 import { siteConfig } from "@/lib/config";
-import { platformUrl } from "@/lib/marketing-site";
+import { PRODUCT_ONE_LINER, platformUrl } from "@/lib/marketing-site";
+import { cn } from "@/lib/utils";
 
 const renderLink = ({
   label,
@@ -46,22 +47,33 @@ export const SiteFooter = ({
 }: {
   staticLanding?: boolean;
 }) => (
-  <footer className="border-border/60 border-t">
-    <div className="mx-auto w-full max-w-[1436px] px-4 py-14 lg:px-[46px]">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-5 lg:gap-0">
-        <div className="col-span-2 hidden lg:col-span-1 lg:ml-8 lg:block">
+  <footer className={cn(!staticLanding && "border-border border-t")}>
+    <div
+      className={cn(
+        staticLanding
+          ? "container-landing pt-16 md:pt-24"
+          : "container pt-16 md:pt-20",
+        "pb-10 md:pb-12"
+      )}
+    >
+      <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
+        <div className="col-span-2 md:col-span-4">
           <a
             aria-label="Edda home"
-            className="flex items-center text-foreground transition-opacity hover:opacity-70"
+            className="inline-flex items-center gap-2 rounded-md font-semibold text-[16px] tracking-[-0.02em] outline-none transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
             href={siteConfig.links.marketing}
           >
-            <FileTextIcon className="size-6" />
+            <FileTextIcon aria-hidden="true" className="size-[18px]" />
+            Edda
           </a>
+          <p className="mt-4 max-w-[17rem] text-[14px] text-muted-foreground leading-[1.55] tracking-[-0.005em]">
+            {PRODUCT_ONE_LINER}
+          </p>
         </div>
 
         {siteConfig.footerNav.map((group) => (
-          <div className="lg:px-8" key={group.label}>
-            <h3 className="mb-6 font-medium text-foreground text-xs leading-5 tracking-tight">
+          <div className="md:col-span-2" key={group.label}>
+            <h3 className="mb-3 font-mono text-[11px] text-foreground/60 uppercase leading-8 tracking-[0.08em]">
               {group.label}
             </h3>
             <ul className="flex flex-col">
@@ -89,7 +101,7 @@ export const SiteFooter = ({
         blode.co, so both of these are genuine cross-origin links: new tab,
         and rel="noopener noreferrer".
       */}
-      <div className="mt-14 flex flex-wrap items-center justify-center gap-2 border-border/60 border-t pt-8 text-muted-foreground text-xs leading-5 tracking-tight lg:px-8">
+      <div className="mt-16 flex flex-wrap items-center gap-2 border-border border-t pt-6 text-[13px] text-muted-foreground leading-5 md:mt-20">
         <span>Crafted by</span>
         <a
           className="inline-flex items-center gap-2 transition-colors hover:text-foreground"

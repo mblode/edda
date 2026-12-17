@@ -446,6 +446,76 @@ const eddaInitSectionViews = () => {
   }
 };
 
+const eddaReducedMotion = () =>
+  Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+// The header is frosted by default, so it reads without this script. Here it
+// clears to transparent at the very top and frosts again after a few pixels
+// of scroll. One passive listener, at most one write per frame.
+const eddaInitHeader = () => {
+  try {
+    const [header] = document.querySelectorAll("[data-landing-header]");
+    if (!(header && typeof window.addEventListener === "function")) {
+      return;
+    }
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const scrolled = window.scrollY > 12 ? "true" : "false";
+      if (header.dataset.scrolled !== scrolled) {
+        header.dataset.scrolled = scrolled;
+      }
+    };
+    update();
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!queued) {
+          queued = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+  } catch {
+    // The frosted default stays.
+  }
+};
+
+// Statement words start dim and light up one by one, about 100ms apart, the
+// first time the band is on screen. Every word is fully opaque unless this
+// runs, motion is allowed and the band starts below the fold.
+const eddaInitWords = () => {
+  try {
+    if (eddaReducedMotion() || !("IntersectionObserver" in window)) {
+      return;
+    }
+    const groups = [...document.querySelectorAll("[data-words]")].filter(
+      (group) => group.getBoundingClientRect().top > window.innerHeight
+    );
+    if (groups.length === 0) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.dataset.words = "lit";
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -20% 0px" }
+    );
+    for (const group of groups) {
+      group.dataset.words = "dim";
+      observer.observe(group);
+    }
+  } catch {
+    // Words stay lit.
+  }
+};
+
 const eddaCopy = async (button) => {
   const scope = button.closest("[data-copy-scope]") || button.parentElement;
   const status = scope.querySelector("[data-copy-status]");
@@ -502,4 +572,6 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
   }
   eddaInitReveals();
   eddaInitSectionViews();
+  eddaInitHeader();
+  eddaInitWords();
 }

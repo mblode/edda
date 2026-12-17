@@ -8,36 +8,40 @@ interface FaqProps {
 /**
  * Local mirror of `@blode/faq`. Native `<details>` so it works without
  * hydration; `public/landing.js` reports `faq_opened` from the `data-faq`
- * attribute in place of an `onOpen` callback.
+ * attribute in place of an `onOpen` callback. The row styles, the plus and
+ * the smooth open live in the SECTIONS region of `app/globals.css`.
  */
 export const Faq = ({ items }: FaqProps) => (
   <div className="flex flex-col divide-y divide-border border-border border-y">
     {items.map((item) => (
-      <details className="group" data-faq={item.question} key={item.question}>
-        <summary className="flex list-none items-center justify-between gap-6 rounded-md py-5 font-medium text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-lg [&::-webkit-details-marker]:hidden">
+      <details
+        className="faq-row group"
+        data-faq={item.question}
+        key={item.question}
+      >
+        <summary className="faq-summary flex min-h-16 list-none items-center justify-between gap-6 rounded-md py-5 font-medium text-[17px] leading-snug tracking-[-0.011em] outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-[18px] [&::-webkit-details-marker]:hidden">
           {item.question}
-          <span
-            aria-hidden="true"
-            className="text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-open:rotate-45"
-          >
-            +
-          </span>
+          <span aria-hidden="true" className="faq-plus" />
         </summary>
-        <p className="measure pb-6 text-muted-foreground">{item.answer}</p>
-        {item.links ? (
-          <ul className="-mt-2 flex flex-wrap gap-x-6 gap-y-2 pb-6 text-sm">
-            {item.links.map((link) => (
-              <li key={link.href}>
-                <a
-                  className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  href={link.href}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <div className="faq-answer">
+          <p className="measure pr-10 pb-6 text-[16px] text-muted-foreground leading-relaxed md:text-[17px]">
+            {item.answer}
+          </p>
+          {item.links ? (
+            <ul className="-mt-1 flex flex-wrap gap-x-6 gap-y-2 pb-7 text-[15px]">
+              {item.links.map((link) => (
+                <li key={link.href}>
+                  <a
+                    className="rounded-sm underline decoration-foreground/30 underline-offset-4 outline-none transition-colors hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    href={link.href}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </details>
     ))}
   </div>
