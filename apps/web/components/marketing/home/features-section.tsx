@@ -47,21 +47,18 @@ const features: FeatureRow[] = [
         code={`${DEMO_INDEX_QUOTE}\n\n# Quickstart`}
       />
     ),
-    highlight: "Indexed Markdown",
     title: "Indexed Markdown on every page",
   },
   {
     description:
       "Every page registers five WebMCP tools, so an agent in a browser tab can search and read your docs through typed calls.",
     media: <AgentRun />,
-    highlight: "browser agents",
     title: "Tools for browser agents",
   },
   {
     description:
       "A docs change is a diff, so it can go in the same pull request as the code it describes, and your team approves them together.",
     media: <DiffMedia />,
-    highlight: "pull request",
     title: "Review in the pull request",
   },
   {
@@ -75,7 +72,6 @@ const features: FeatureRow[] = [
         }
       />
     ),
-    highlight: "merge",
     title: "Publish on merge",
   },
 ];
@@ -90,7 +86,6 @@ export const FeaturesSection = () => (
   >
     <div className="container-landing">
       <SectionHeading
-        eyebrow="How it works"
         id="how-it-works-title"
         lede="Your docs live in the repo as MDX, so they go through the same review and deploy as your code."
         title="The merge is the deploy"

@@ -29,18 +29,17 @@ export const ReaderSection = () => (
   >
     <div className="container-landing" data-reveal suppressHydrationWarning>
       <SectionHeading
-        eyebrow="Agent readers"
         id="new-reader-title"
         lede="Every Edda site serves the formats agents ask for: .md pages, llms.txt and an agent skill."
         tail="is an agent"
         title="Your majority reader"
       />
-      <div className="stats-card mt-14 md:mt-20">
+      <div className="mt-14 md:mt-20">
         <ProofStats stats={READER_STATS} />
-        <p className="stats-source">
+        <p className="mt-6 text-[13px] text-muted-foreground">
           Source:{" "}
           <a
-            className="rounded-sm underline decoration-foreground/25 underline-offset-4 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-sm underline decoration-foreground/30 underline-offset-4 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
             href={KNOWLEDGE_REPORT_URL}
             rel="noopener noreferrer"
             target="_blank"

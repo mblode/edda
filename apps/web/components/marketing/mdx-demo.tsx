@@ -1,25 +1,23 @@
 import { DEMO_HTML, DEMO_MARKDOWN, DEMO_SOURCE } from "@/lib/mdx-demo";
 
 /**
- * Pane header: a mono caps tag for what the pane is, then where it lives. The
+ * Pane header: what the pane is, then where it lives. The
  * `{" "}` keeps the label's accessible name "MDX docs/quickstart.mdx" rather
  * than one word.
  */
 const PaneTitle = ({ name, path }: { name: string; path: string }) => (
   <>
-    <span className="hero-pane-tag">{name}</span>{" "}
-    <span className="truncate font-mono text-[12px] text-muted-foreground">
-      {path}
-    </span>
+    <span className="shrink-0 font-medium text-foreground">{name}</span>{" "}
+    <span className="truncate text-muted-foreground">{path}</span>
   </>
 );
 
 const paneHeader =
-  "flex h-10 shrink-0 items-center gap-2.5 border-border border-b px-4 md:px-5";
+  "flex h-11 shrink-0 items-center gap-2 border-border border-b px-4 text-[13px] md:px-5";
 
 /**
  * The signature moment: edit MDX on the left, see the published HTML and the
- * agent Markdown on the right, framed as an app window. Server-rendered with
+ * agent Markdown on the right. Server-rendered with
  * the example's real output; `public/landing.js` makes the editor live.
  *
  * The preview renders MDX `#` to `###` as h3 to h5, so the demo carries its own
@@ -32,20 +30,6 @@ export const MdxDemo = () => (
   <div className="container-landing" data-mdx-demo suppressHydrationWarning>
     <h2 className="sr-only">Live example: MDX in, HTML and Markdown out</h2>
     <div className="window mx-auto max-w-6xl text-left">
-      <div
-        aria-hidden="true"
-        className="hero-chrome grid h-10 grid-cols-[1fr_auto_1fr] items-center border-border border-b px-4"
-      >
-        <span className="flex gap-1.5">
-          <span className="hero-chrome-dot" />
-          <span className="hero-chrome-dot" />
-          <span className="hero-chrome-dot" />
-        </span>
-        <span className="font-mono text-[12px] text-muted-foreground tracking-tight">
-          acme.blode.md
-        </span>
-        <span className="hero-live justify-self-end">Live preview</span>
-      </div>
       <div className="hero-window-body grid lg:grid-cols-2">
         <div className="hero-editor flex min-h-0 min-w-0 flex-col border-border border-b lg:border-r lg:border-b-0">
           <div className={`${paneHeader} justify-between`}>

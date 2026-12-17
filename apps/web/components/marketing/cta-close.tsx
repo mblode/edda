@@ -39,7 +39,7 @@ export const CtaClose = ({
     data-section={section}
   >
     <div
-      className="dark stage rounded-[24px] px-5 py-24 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)] md:rounded-[32px] md:px-8 md:py-36"
+      className="dark stage rounded-[24px] px-5 py-24 md:rounded-[32px] md:px-8 md:py-36"
       style={stageTheme}
     >
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">

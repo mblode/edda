@@ -1,7 +1,6 @@
 import { ChevronRightIcon } from "blode-icons-react";
 import Link from "next/link";
 
-import { FormatMarquee } from "@/components/marketing/home/format-marquee";
 import { PrimaryCta, secondaryLink } from "@/components/marketing/home/shared";
 import { MarketingHero } from "@/components/marketing/marketing-hero";
 import { MdxDemo } from "@/components/marketing/mdx-demo";
@@ -18,7 +17,7 @@ const breadcrumbLink =
  */
 const Breadcrumb = () => (
   <nav aria-label="Breadcrumb">
-    <ol className="hero-crumbs inline-flex flex-wrap items-center justify-center gap-1 rounded-full py-1 pr-3.5 pl-2.5 text-[13px] text-muted-foreground leading-none">
+    <ol className="inline-flex flex-wrap items-center justify-center gap-1 text-[13px] text-muted-foreground leading-none">
       <li>
         <a className={breadcrumbLink} href="https://blode.co" rel="author">
           Matthew Blode
@@ -35,11 +34,7 @@ const Breadcrumb = () => (
       <li aria-hidden="true">
         <ChevronRightIcon className="size-3 opacity-50" />
       </li>
-      <li
-        aria-current="page"
-        className="inline-flex items-center gap-1.5 px-1 font-medium text-foreground"
-      >
-        <span aria-hidden="true" className="hero-crumb-dot" />
+      <li aria-current="page" className="px-1 font-medium text-foreground">
         Edda
       </li>
     </ol>
@@ -47,8 +42,7 @@ const Breadcrumb = () => (
 );
 
 /**
- * The hero: breadcrumb, H1, subhead, actions, the live MDX demo and the
- * marquee of what every site serves.
+ * The hero: breadcrumb, H1, subhead, actions and the live MDX demo.
  */
 export const HeroSection = () => (
   <MarketingHero
@@ -71,6 +65,5 @@ export const HeroSection = () => (
     title={HOME_HEADLINE}
   >
     <MdxDemo />
-    <FormatMarquee />
   </MarketingHero>
 );
