@@ -73,7 +73,7 @@ export const SiteFooter = ({
 
         {siteConfig.footerNav.map((group) => (
           <div className="md:col-span-2" key={group.label}>
-            <h3 className="mb-3 font-mono text-[11px] text-foreground/60 uppercase leading-8 tracking-[0.08em]">
+            <h3 className="mb-2 font-medium text-[13px] text-foreground leading-8">
               {group.label}
             </h3>
             <ul className="flex flex-col">

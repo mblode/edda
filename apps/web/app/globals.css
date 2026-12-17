@@ -340,23 +340,12 @@
 
 /* The one elevated surface on the landing page: the live demo. */
 @utility window {
-  @apply overflow-hidden rounded-2xl bg-background;
-  /* The hairline lives in the shadow stack: a ring utility would be
-     overwritten by it, since both are box-shadow. Ring, contact, then two
-     long soft layers. */
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.07),
-    0 1px 1px rgb(0 0 0 / 0.03),
-    0 3px 6px -2px rgb(0 0 0 / 0.04),
-    0 16px 32px -12px rgb(0 0 0 / 0.1),
-    0 48px 96px -32px rgb(0 0 0 / 0.16);
+  @apply overflow-hidden rounded-2xl border border-border bg-background;
+  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.14);
 
   @variant dark {
     background-color: oklch(0.2 0.003 90);
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.1),
-      0 16px 32px -12px rgb(0 0 0 / 0.5),
-      0 48px 96px -32px rgb(0 0 0 / 0.6);
+    box-shadow: none;
   }
 }
 
@@ -365,8 +354,7 @@
   @apply overflow-hidden rounded-[1.25rem] bg-surface;
 }
 
-/* The hero ground: plain page colour, isolated so the soft accent wash
-   (`.hero-wash`, behind the top of the demo) can sit under the content. */
+/* The hero ground: plain page colour. */
 @utility haze {
   position: relative;
   isolation: isolate;
@@ -374,7 +362,7 @@
 }
 
 /* The closing ask: a warm near-black stage in both themes, a pale horizon
-   rising behind it and a fine dot grid that gathers toward the bottom. The
+   rising behind it. The
    accent mixed into near-black reads olive, so the horizon is neutral. */
 @utility stage {
   --stage: #141311;
@@ -389,22 +377,6 @@
     ),
     var(--stage);
   color: oklch(0.985 0 0);
-
-  &::before {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    content: "";
-    border-radius: inherit;
-    background-image: radial-gradient(
-      circle,
-      rgb(255 255 255 / 0.13) 0.8px,
-      transparent 1.3px
-    );
-    background-size: 18px 18px;
-    mask-image: linear-gradient(to bottom, transparent 20%, #000 100%);
-  }
 }
 
 /* Opening words come into focus once, on arrival. They are painted from the
@@ -420,35 +392,6 @@
 @utility focus-in {
   @media (prefers-reduced-motion: no-preference) {
     animation: focus-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
-
-/* Section label: mono caps with the accent dot. Shared by every section. */
-@utility eyebrow {
-  @apply inline-flex items-center gap-2.5 font-mono text-[12px] text-muted-foreground uppercase leading-none tracking-[0.08em];
-
-  &::before {
-    content: "";
-    @apply size-1.5 shrink-0 rounded-full bg-primary;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
-  }
-}
-
-/* Fine dot texture for tinted panels and bands. */
-@utility dots {
-  background-image: radial-gradient(
-    circle,
-    rgb(0 0 0 / 0.1) 0.75px,
-    transparent 1.25px
-  );
-  background-size: 14px 14px;
-
-  @variant dark {
-    background-image: radial-gradient(
-      circle,
-      rgb(255 255 255 / 0.08) 0.75px,
-      transparent 1.25px
-    );
   }
 }
 
@@ -767,17 +710,15 @@
 .landing-theme {
   --surface: #f6f5f1;
   --border: #eae8e1;
-  --accent-tint: color-mix(in oklab, #efee77 35%, white);
 }
 
 .dark .landing-theme,
 .landing-theme.dark {
   --surface: oklch(0.21 0.004 90);
   --border: oklch(0.28 0.004 90);
-  --accent-tint: color-mix(in oklab, #efee77 7%, oklch(0.2 0 0));
 }
 
-/* ==== HERO (agent: hero) ==== */
+/* ==== HERO ==== */
 @layer components {
   /* H1: Inter Display at a medium weight, tight and close-set. The muted
      tail is a span, so the heading reads as one sentence. */
@@ -786,102 +727,6 @@
     font-weight: 560;
     line-height: 0.98;
     letter-spacing: -0.045em;
-  }
-
-  /* Breadcrumb as a quiet chip. */
-  .hero-crumbs {
-    border: 1px solid var(--border);
-    background-color: color-mix(in oklab, var(--surface) 55%, transparent);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
-  }
-
-  .hero-crumb-dot,
-  .hero-live::before {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    border-radius: 9999px;
-    background-color: #efee77;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
-  }
-
-  .dark .hero-crumb-dot,
-  .dark .hero-live::before {
-    box-shadow: none;
-  }
-
-  /* Soft accent wash behind the top edge of the demo, fading to the page. */
-  .hero-wash {
-    position: absolute;
-    inset-inline: 0;
-    top: -16rem;
-    z-index: -1;
-    height: 44rem;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        44% 46% at 50% 42%,
-        rgb(239 238 119 / 0.28),
-        rgb(239 238 119 / 0.1) 45%,
-        rgb(239 238 119 / 0) 72%
-      ),
-      radial-gradient(
-        70% 40% at 50% 40%,
-        color-mix(in oklab, var(--surface) 70%, transparent),
-        transparent 75%
-      );
-  }
-
-  .dark .hero-wash {
-    background: radial-gradient(
-      44% 46% at 50% 42%,
-      rgb(239 238 119 / 0.07),
-      rgb(239 238 119 / 0.025) 45%,
-      transparent 72%
-    );
-  }
-
-  /* Demo window chrome. */
-  .hero-chrome-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 9999px;
-    background-color: rgb(0 0 0 / 0.1);
-  }
-
-  .dark .hero-chrome-dot {
-    background-color: rgb(255 255 255 / 0.14);
-  }
-
-  .hero-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    color: var(--muted-foreground);
-
-    &::before {
-      content: "";
-    }
-  }
-
-  /* The status only claims "live" once landing.js has made the editor live. */
-  [data-mdx-demo]:not([data-ready]) .hero-live {
-    visibility: hidden;
-  }
-
-  .hero-pane-tag {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--foreground);
   }
 
   /* The source pane reads as source: a very faint warm tint. */
@@ -925,107 +770,12 @@
       max-height: none;
     }
   }
-
-  /* Format marquee: slow, linear, masked at the edges. */
-  .hero-marquee {
-    overflow: hidden;
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 12%,
-      #000 88%,
-      transparent
-    );
-  }
-
-  .hero-marquee-track {
-    display: flex;
-    width: max-content;
-  }
-
-  .hero-marquee-list {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 2rem;
-    color: var(--muted-foreground);
-    white-space: nowrap;
-
-    & > li {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    & > li::after {
-      content: "";
-      width: 4px;
-      height: 4px;
-      margin-inline: 1.375rem;
-      border-radius: 9999px;
-      background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-marquee-track {
-      animation: hero-marquee 50s linear infinite;
-    }
-
-    .hero-marquee:hover .hero-marquee-track {
-      animation-play-state: paused;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-marquee {
-      mask-image: none;
-    }
-
-    .hero-marquee-track {
-      width: auto;
-    }
-
-    .hero-marquee-list {
-      flex-shrink: 1;
-      flex-wrap: wrap;
-      justify-content: center;
-      white-space: normal;
-
-      &[data-copy] {
-        display: none;
-      }
-
-      column-gap: 1.75rem;
-
-      & > li::after {
-        display: none;
-      }
-    }
-  }
-}
-
-@keyframes hero-marquee {
-  to {
-    translate: -50% 0;
-  }
 }
 /* ==== END HERO ==== */
 
-/* ==== FEATURES (agent: features) ==== */
-/* Lead noun phrase of a feature title. Solid yellow in both themes. */
-.feat-mark {
-  background: #efee77;
-  color: #000;
-  padding-inline: 0.12em;
-  margin-inline: -0.04em;
-  border-radius: 2px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
+/* ==== FEATURES ==== */
 
-/* Tall tinted panel the media card sits in. `dots` adds the texture. */
+/* The quiet panel the media card sits in. */
 .feat-panel {
   display: flex;
   min-width: 0;
@@ -1034,13 +784,6 @@
   border-radius: 10px;
   padding: 2.5rem 1rem;
   background-color: var(--surface);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.035);
-}
-.feat-panel[data-tone="tint"] {
-  background-color: var(--accent-tint);
-}
-.dark .feat-panel {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 @media (width >= 48rem) {
   .feat-panel {
@@ -1058,19 +801,14 @@
   width: 100%;
   max-width: 32rem;
   overflow: hidden;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: var(--background);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.07),
-    0 10px 20px -10px rgb(0 0 0 / 0.12),
-    0 30px 60px -30px rgb(0 0 0 / 0.18);
+  box-shadow: 0 16px 32px -24px rgb(0 0 0 / 0.16);
 }
 .dark .feat-card {
   background: oklch(0.2 0.004 90);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.09),
-    0 10px 20px -10px rgb(0 0 0 / 0.5),
-    0 30px 60px -30px rgb(0 0 0 / 0.6);
+  box-shadow: none;
 }
 .feat-card-head {
   display: flex;
@@ -1091,20 +829,9 @@
   align-items: center;
   gap: 0.5rem;
   overflow-wrap: anywhere;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted-foreground);
-}
-.feat-tag:first-child::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  background: #efee77;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
 }
 
 /* Diff lines: a sign gutter and a 2px edge, tinted, readable in both themes. */
@@ -1149,13 +876,13 @@
   }
 }
 
-/* Agent run: hairline-ruled tool calls with yellow step chips. */
+/* Agent run: hairline-ruled tool calls with numbered steps. */
 .feat-calls {
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 .feat-calls > li + li {
   border-top: 1px solid var(--border);
@@ -1166,13 +893,9 @@
   height: 1.25rem;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  background: #efee77;
-  color: #000;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  color: var(--muted-foreground);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
 }
 .feat-code {
   border-radius: 4px;
@@ -1180,7 +903,6 @@
   padding: 0.05em 0.35em;
   font-family: var(--font-mono);
   font-size: 12.5px;
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 /* Scroll reveal: rise and fade, done by 35% cover. Static without support. */
@@ -1205,115 +927,18 @@
 }
 /* ==== END FEATURES ==== */
 
-/* ==== SECTIONS (agent: sections) ==== */
+/* ==== SECTIONS ==== */
 
-/* Agent-reader stats: one white card, three cells split by warm hairlines,
-   with the citation as a mono footer on a tick rule. */
-.stats-card {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--background);
-  box-shadow:
-    0 1px 2px rgb(40 36 20 / 0.04),
-    0 18px 40px -24px rgb(40 36 20 / 0.14);
-}
-
-.dark .stats-card {
-  box-shadow: none;
-}
-
-.stats-source {
-  padding: 1.125rem 1.5rem 1.25rem;
-  border-top: 1px solid var(--border);
-  background:
-    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 6px) 0
-      0 / 100% 6px no-repeat,
-    var(--surface);
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-@media (min-width: 40rem) {
-  .stats-source {
-    padding-inline: 2rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .stats-source {
-    padding-inline: 2.25rem;
-  }
-}
-
-/* Pricing: a white two-plan card on a dot field that fades out at the
-   edges, with small registration squares at its corners. */
+/* Pricing: one two-plan card on the surface band. */
 #pricing {
   scroll-margin-top: calc(var(--header-height) + 2rem);
-}
-
-.pricing-band {
-  position: relative;
-  isolation: isolate;
-}
-
-.pricing-band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(
-    circle,
-    rgb(40 36 20 / 0.16) 1px,
-    transparent 1.5px
-  );
-  background-size: 12px 12px;
-  mask-image: radial-gradient(
-    ellipse 70% 60% at 50% 62%,
-    #000 30%,
-    transparent 78%
-  );
-}
-
-.dark .pricing-band::before {
-  background-image: radial-gradient(
-    circle,
-    rgb(255 255 255 / 0.1) 1px,
-    transparent 1.5px
-  );
 }
 
 .pricing-card {
   position: relative;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 16px;
   background: var(--background);
-  box-shadow:
-    0 1px 2px rgb(40 36 20 / 0.04),
-    0 12px 24px -12px rgb(40 36 20 / 0.1),
-    0 40px 80px -40px rgb(40 36 20 / 0.18);
-}
-
-.pricing-card::before {
-  --mark: var(--foreground);
-  content: "";
-  position: absolute;
-  inset: -3px;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--mark), var(--mark)) 0 0 / 5px 5px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 0 / 5px 5px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 100% / 5px 5px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 100% / 5px 5px no-repeat;
-}
-
-.dark .pricing-card {
-  box-shadow: none;
 }
 
 /* FAQ rows: closed questions sit a step back (still AA), and come forward on
@@ -1397,7 +1022,7 @@
 }
 /* ==== END SECTIONS ==== */
 
-/* ==== CHROME (agent: chrome) ==== */
+/* ==== CHROME ==== */
 /* Landing header. Frosted with a warm hairline by default, so it reads
    without landing.js. The script sets data-scrolled="false" at the very top,
    where the bar clears to transparent, and "true" after 12px of scroll. */
@@ -1430,41 +1055,4 @@
   letter-spacing: -0.05em;
 }
 
-/* A fine dot grid that fades toward the middle, so the flat yellow reads as
-   printed stock rather than a fill. Always ink dots: the band stays yellow
-   in dark mode. */
-.statement-dots {
-  background-image: radial-gradient(
-    circle,
-    rgb(0 0 0 / 0.16) 0.8px,
-    transparent 1.3px
-  );
-  background-size: 16px 16px;
-  mask-image: radial-gradient(120% 90% at 50% 50%, transparent 35%, #000 100%);
-}
-
-/* Corner registration marks: a 14px cross at each corner of the frame. */
-.reg-mark {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  background:
-    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
-    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
-}
-
-/* Word lighting. landing.js sets data-words="dim" on a band that starts
-   below the fold, then "lit" when it scrolls in. Without the script, or with
-   reduced motion, the attribute stays absent and every word is opaque. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-words="dim"] [data-word] {
-    opacity: 0.25;
-  }
-
-  [data-words="lit"] [data-word] {
-    opacity: 1;
-    transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1);
-    transition-delay: calc(var(--word, 0) * 100ms);
-  }
-}
 /* ==== END CHROME ==== */

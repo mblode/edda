@@ -21,8 +21,7 @@ const splitTitle = (title: string): [string, string] => {
 
 /**
  * Local mirror of `@blode/marketing-hero`. The words are painted on the first
- * frame and come into focus once; under reduced motion nothing moves. A soft
- * accent wash (`hero-wash`) sits behind the top edge of the demo.
+ * frame and come into focus once; under reduced motion nothing moves.
  */
 export const MarketingHero = ({
   action,
@@ -57,10 +56,7 @@ export const MarketingHero = ({
         </div>
       </div>
       {children ? (
-        <div className="relative mt-16 md:mt-24">
-          <div aria-hidden="true" className="hero-wash" />
-          {children}
-        </div>
+        <div className="relative mt-16 md:mt-24">{children}</div>
       ) : null}
     </section>
   );

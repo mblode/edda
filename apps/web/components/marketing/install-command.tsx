@@ -13,21 +13,17 @@ export const InstallCommand = ({ commands }: InstallCommandProps) => (
   <div className="flex flex-col gap-4">
     {commands.map((item) => (
       <div
-        className="overflow-hidden rounded-[18px] bg-foreground/[0.045] font-mono text-[13px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--foreground)_8%,transparent),0_24px_48px_-24px_rgb(0_0_0/0.5)] backdrop-blur-md"
+        className="overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/[0.04] font-mono text-[13px]"
         data-copy-scope
         key={item.label}
       >
         <div className="flex h-12 items-center justify-between gap-4 border-foreground/8 border-b pr-2 pl-4 font-sans md:pl-5">
-          <span className="flex items-center gap-2.5 font-mono text-[11px] text-muted-foreground uppercase tracking-[0.08em]">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-primary"
-            />
+          <span className="text-[13px] text-muted-foreground">
             {item.label}
           </span>
           <button
             aria-label={`Copy ${item.label} commands`}
-            className="relative inline-flex h-8 min-w-[4.5rem] items-center justify-center rounded-full bg-foreground/[0.07] px-3.5 font-medium text-[12.5px] text-foreground/90 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)] outline-none transition-[background-color,transform] duration-150 after:absolute after:-inset-2 hover:bg-foreground/[0.12] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+            className="relative inline-flex h-8 min-w-[4.5rem] items-center justify-center rounded-full bg-foreground/[0.08] px-3.5 font-medium text-[12.5px] text-foreground/90 outline-none transition-[background-color,transform] duration-150 after:absolute after:-inset-2 hover:bg-foreground/[0.12] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
             data-copy-command={item.command}
             data-copy-label="Copy"
             data-copy-variant={item.label.toLowerCase()}
