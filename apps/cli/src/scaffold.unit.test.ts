@@ -70,7 +70,7 @@ describe("scaffold templates", () => {
       '"$schema": "https://blode.md/docs.json"'
     );
     expect(docsJsonContent).toContain('"light": "/logo/light.svg"');
-    expect(docsJsonContent).toContain('"alt": "My Project logo"');
+    expect(docsJsonContent).not.toContain('"alt"');
     expect(docsJsonContent).toContain('"name": "My Project"');
     expect(docsJsonContent).toContain('"slug": "my-project"');
     expect(docsJsonContent).not.toContain('"theme"');

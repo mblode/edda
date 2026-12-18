@@ -112,33 +112,44 @@ const sortDefaults: Record<
   todos: { direction: "desc", field: "date" },
 };
 
-const normalizeSortValue = (value: unknown) => {
+type SortField = "date" | "order" | "title" | "price";
+
+// Only the date field is read as a date. Date.parse accepts strings such as
+// "Step 1" or "API 3", so reading every field that way made titles compare as
+// timestamps against plain text, which is no order at all.
+const normalizeSortValue = (value: unknown, field: SortField) => {
   if (typeof value === "number") {
-    return value;
+    return Number.isNaN(value) ? null : value;
   }
   if (typeof value === "string") {
-    const timestamp = Date.parse(value);
-    if (!Number.isNaN(timestamp)) {
-      return timestamp;
+    if (field === "date") {
+      const timestamp = Date.parse(value);
+      if (!Number.isNaN(timestamp)) {
+        return timestamp;
+      }
     }
     return value.toLowerCase();
   }
   return null;
 };
 
-const compareValues = (a: unknown, b: unknown, direction: "asc" | "desc") => {
-  const left = normalizeSortValue(a);
-  const right = normalizeSortValue(b);
-  if (left === null && right === null) {
-    return 0;
-  }
-  if (left === null) {
-    return 1;
-  }
-  if (right === null) {
-    return -1;
+// Missing values sort last, numbers before text, so any mix of values has
+// one order.
+const compareValues = (
+  a: unknown,
+  b: unknown,
+  field: SortField,
+  direction: "asc" | "desc"
+) => {
+  const left = normalizeSortValue(a, field);
+  const right = normalizeSortValue(b, field);
+  if (left === null || right === null) {
+    return Number(left === null) - Number(right === null);
   }
   const multiplier = direction === "desc" ? -1 : 1;
+  if (typeof left !== typeof right) {
+    return (typeof left === "number" ? -1 : 1) * multiplier;
+  }
   if (typeof left === "number" && typeof right === "number") {
     return (left - right) * multiplier;
   }
@@ -233,7 +244,15 @@ const buildEntryFromFile = async ({
     return null;
   }
 
-  const { frontmatter } = parseFrontmatter(entrySource);
+  let frontmatter: unknown;
+  try {
+    ({ frontmatter } = parseFrontmatter(entrySource));
+  } catch (error) {
+    // One page's broken YAML is that page's error, not the whole build's.
+    const reason = error instanceof Error ? error.message : String(error);
+    errors.push(`${sourcePath}: invalid frontmatter: ${reason}`);
+    return null;
+  }
   const frontmatterResult = validateFrontmatter(collection.type, frontmatter);
   if (!frontmatterResult.success) {
     for (const issue of frontmatterResult.errors) {
@@ -339,7 +358,12 @@ export const buildContentIndex = async (
         right.kind === "entry"
           ? (right.frontmatter as Record<string, unknown>)[sortField]
           : undefined;
-      return compareValues(leftValue, rightValue, sortDirection);
+      // Ties fall back to the slug, so the order does not depend on the
+      // order the source lists files in.
+      return (
+        compareValues(leftValue, rightValue, sortField, sortDirection) ||
+        (left.slug < right.slug ? -1 : Number(left.slug > right.slug))
+      );
     });
 
     index.byCollection.set(collection.id, collectionEntries);
