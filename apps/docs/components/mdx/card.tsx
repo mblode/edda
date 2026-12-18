@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { DocIcon } from "@/components/icons/doc-icon";
+import { isExternalHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 interface CardProps {
@@ -99,7 +100,7 @@ const linkClassName =
 
 export const Card = (props: CardProps) => {
   if (props.href) {
-    const isExternal = props.href.startsWith("http");
+    const isExternal = isExternalHref(props.href);
     if (isExternal) {
       return (
         <a

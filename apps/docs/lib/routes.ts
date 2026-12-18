@@ -57,6 +57,10 @@ export const getMarkdownExportSlug = (pathname: string, basePath = "") => {
 export const isExternalHref = (href: string) =>
   ABSOLUTE_URL_REGEX.test(href) || href.startsWith("//");
 
+/** Href for a pinned sidebar anchor: external URLs as written, else a doc path. */
+export const toAnchorHref = (href: string, basePath = "") =>
+  isExternalHref(href) ? href : toDocHref(href, basePath);
+
 const isDotRelativeHref = (href: string) =>
   href.startsWith("./") || href.startsWith("../");
 

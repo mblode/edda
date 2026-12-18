@@ -11,7 +11,7 @@ import {
   getVisibleNavigation,
 } from "@/lib/navigation";
 import type { NavEntry, NavPage, NavTab } from "@/lib/navigation";
-import { isExternalHref, toDocHref } from "@/lib/routes";
+import { isExternalHref, toAnchorHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 import { SidebarScrollArea } from "./sidebar-scroll-area";
@@ -145,11 +145,7 @@ const renderSidebarTree = ({
             <li key={anchor.href}>
               <a
                 className={cn(MENU_BUTTON_CLASS, "text-foreground")}
-                href={
-                  anchor.href.startsWith("http")
-                    ? anchor.href
-                    : toDocHref(anchor.href, basePath)
-                }
+                href={toAnchorHref(anchor.href, basePath)}
               >
                 {anchor.label}
               </a>
