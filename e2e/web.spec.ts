@@ -33,6 +33,15 @@ test("landing MDX demo renders edits as HTML and agent Markdown", async ({
   await page.goto("/");
   const input = page.getByLabel("MDX docs/quickstart.mdx");
   await expect(input).toBeEditable();
+  // landing.js makes the editor live before React hydrates. Hydrating between
+  // fill's select-all and its insert drops the selection, so the text lands at
+  // the caret instead of replacing the example. Wait for React to own the node.
+  await page.waitForFunction(
+    (node) =>
+      node !== null &&
+      Object.keys(node).some((key) => key.startsWith("__reactFiber")),
+    await input.elementHandle()
+  );
   await input.fill("# Hello\n\n<Tip>\nShip it.\n</Tip>");
   await expect(
     page.locator("[data-mdx-preview] h3", { hasText: "Hello" })
