@@ -21,7 +21,9 @@ import {
   buildTocIndex,
   buildUtilityIndex,
   createBlobSource,
+  isPageFile,
   loadSiteConfig,
+  pageSlug,
   PREBUILT_INDEX_PATH,
   PREBUILT_OPENAPI_INDEX_PATH,
   PREBUILT_SEARCH_INDEX_PATH,
@@ -288,18 +290,10 @@ export const uploadDeploymentFiles = async (
 };
 
 const COMPILED_MDX_PREFIX = "_compiled/";
-const MDX_FILE_REGEX = /\.(mdx|md)$/;
 const MDX_COMPILE_REPORT_PATH = `${COMPILED_MDX_PREFIX}mdx-compile-report.json`;
 const GENERATED_MDX_PREFIX = "_utility/";
 const COMPILE_CONCURRENCY = 10;
 const STRICT_MDX_COMPILE_PROJECT_SLUGS = new Set(["docs"]);
-
-const getContentSlug = (relativePath: string) => {
-  const withoutExtension = relativePath.replace(MDX_FILE_REGEX, "");
-  return withoutExtension.endsWith("/index")
-    ? withoutExtension.slice(0, -"/index".length)
-    : withoutExtension || "index";
-};
 
 const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -320,8 +314,7 @@ const compileDeploymentMdx = async (
 ): Promise<MdxCompileResult> => {
   const mdxFiles = files.filter(
     (file) =>
-      MDX_FILE_REGEX.test(file.path) &&
-      !file.path.startsWith(GENERATED_MDX_PREFIX)
+      isPageFile(file.path) && !file.path.startsWith(GENERATED_MDX_PREFIX)
   );
   if (!mdxFiles.length) {
     return {
@@ -370,7 +363,7 @@ const compileDeploymentMdx = async (
       failures.push({
         message: getErrorMessage(result.reason),
         relativePath: failedFile.path,
-        slug: getContentSlug(failedFile.path),
+        slug: pageSlug(failedFile.path),
       });
     }
   }

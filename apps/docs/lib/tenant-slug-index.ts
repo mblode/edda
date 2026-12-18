@@ -7,14 +7,13 @@ import {
   PREBUILT_OPENAPI_INDEX_PATH,
 } from "@repo/previewing/constants";
 import { createFsSource } from "@repo/previewing/fs-source";
+import { isPageFile, pageSlug } from "@repo/previewing/page-slug";
 
 import { getTenantDocsPath } from "./content-root";
 import { createTimedPromiseCache } from "./server-cache";
 import { getProjectTag } from "./tenants";
 
 const SLUG_INDEX_TTL_MS = 30 * 1000;
-const DOC_FILE_EXTENSION_REGEX = /\.(mdx|md)$/;
-const INDEX_SUFFIX = "/index";
 
 interface SlugIndex {
   /** When false, misses cannot be treated as definitive 404s (e.g. OpenAPI). */
@@ -46,26 +45,6 @@ const isSlugEntryArray = (value: unknown): value is { slug: string }[] =>
       entry !== null &&
       typeof (entry as { slug?: unknown }).slug === "string"
   );
-
-const slugFromFile = (relativePath: string) => {
-  const clean = normalizePath(relativePath);
-  const withoutExt = clean.replace(DOC_FILE_EXTENSION_REGEX, "");
-  if (withoutExt.endsWith(INDEX_SUFFIX)) {
-    const trimmed = withoutExt.slice(0, -INDEX_SUFFIX.length);
-    return trimmed.length ? trimmed : "index";
-  }
-  return withoutExt.length ? withoutExt : "index";
-};
-
-const resolveEntrySlug = (relativeSlug: string, slugPrefix: string) => {
-  if (!slugPrefix) {
-    return relativeSlug;
-  }
-  if (relativeSlug === "index") {
-    return slugPrefix;
-  }
-  return normalizePath(`${slugPrefix}/${relativeSlug}`);
-};
 
 const readDocsJsonMeta = async (source: ContentSource) => {
   try {
@@ -123,10 +102,10 @@ const loadSlugIndexFromContentFiles = async (
     for (const collection of collections) {
       const files = await source.listFiles(collection.root);
       for (const file of files) {
-        if (!DOC_FILE_EXTENSION_REGEX.test(file)) {
+        if (!isPageFile(file)) {
           continue;
         }
-        slugs.add(resolveEntrySlug(slugFromFile(file), collection.slugPrefix));
+        slugs.add(pageSlug(file, collection.slugPrefix));
       }
     }
 

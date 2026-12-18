@@ -1,0 +1,8 @@
+{
+  "$schema": "https://blode.md/docs.json",
+  "name": "TOC fixture",
+  "slug": "toc-fixture",
+  "navigation": {
+    "groups": [{ "group": "Pages", "pages": ["index"] }]
+  }
+}

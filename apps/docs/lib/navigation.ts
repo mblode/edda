@@ -1,6 +1,7 @@
 import { normalizePath } from "@repo/common";
 import type { DocsNavigation } from "@repo/models";
 import type { PageMetadata } from "@repo/previewing";
+import { pageSlug } from "@repo/previewing/page-slug";
 
 import type { OpenApiRegistry } from "./openapi";
 import { resolveHref, toDocHref } from "./routes";
@@ -61,10 +62,8 @@ const createPageItem = (
     };
   }
 
-  const normalized = normalizePath(page);
-  const path = slugPrefix
-    ? normalizePath(`${slugPrefix}/${normalized}`)
-    : normalized;
+  // docs.json names a page by its file path, so link the slug that serves it.
+  const path = pageSlug(page, slugPrefix);
 
   return {
     path,

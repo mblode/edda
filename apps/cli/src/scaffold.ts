@@ -83,8 +83,8 @@ const createStarterDocsJson = (projectSlug: string, displayName: string) => ({
   },
   description: "Ship documentation from your terminal.",
   favicon: "/favicon.svg",
+  // docs.json has no logo alt; the header uses the site name.
   logo: {
-    alt: `${displayName} logo`,
     dark: "/logo/dark.svg",
     light: "/logo/light.svg",
   },

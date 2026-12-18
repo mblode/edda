@@ -19,9 +19,7 @@ test.describe("landing (/)", () => {
             name: "Docs agents can navigate",
           })
         ).toBeVisible();
-        await expect(
-          page.getByLabel("MDX in: docs/quickstart.mdx")
-        ).toBeVisible();
+        await expect(page.getByLabel("MDX docs/quickstart.mdx")).toBeVisible();
         await expect(
           page.getByRole("heading", { name: "The merge is the deploy" })
         ).toBeVisible();
