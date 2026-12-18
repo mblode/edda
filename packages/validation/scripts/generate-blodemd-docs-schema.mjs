@@ -75,8 +75,15 @@ const updateLogoProperty = (properties) => {
   const objectVariant = properties.logo.anyOf?.find(
     (entry) => entry?.type === "object"
   );
-  if (objectVariant?.properties?.alt) {
-    delete objectVariant.properties.alt;
+  if (objectVariant?.properties) {
+    objectVariant.properties = {
+      alt: {
+        description:
+          "Alt text for the logo image, read by screen readers. Defaults to the site `name`.",
+        type: "string",
+      },
+      ...objectVariant.properties,
+    };
   }
 };
 

@@ -3249,6 +3249,10 @@
         {
           "type": "object",
           "properties": {
+            "alt": {
+              "description": "Alt text for the logo image, read by screen readers. Defaults to the site `name`.",
+              "type": "string"
+            },
             "light": {
               "type": "string",
               "description": "Path pointing to the light logo file to use in dark mode, including the file extension. Example: `/logo.png`"

@@ -196,6 +196,7 @@ const MintlifyLogoSchema = z.union([
   UrlOrPathSchema,
   z
     .object({
+      alt: z.string().optional(),
       dark: UrlOrPathSchema,
       href: z.string().min(1).optional(),
       light: UrlOrPathSchema,
