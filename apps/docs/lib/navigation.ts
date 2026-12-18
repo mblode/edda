@@ -37,6 +37,8 @@ export const getNavPageTitle = (page: NavPage): string =>
 export const getNavPageHref = (page: NavPage, basePath: string): string =>
   page.url ? resolveHref(page.url, basePath) : toDocHref(page.path, basePath);
 
+const FOLDER_INDEX_REGEX = /(?<=.)\/index$/;
+
 const titleFromSlug = (slug: string) => {
   const clean = slug.replaceAll("-", " ").split("/").pop() ?? slug;
   if (clean === "index") {
@@ -61,10 +63,16 @@ const createPageItem = (
     };
   }
 
-  const normalized = normalizePath(page);
-  const path = slugPrefix
-    ? normalizePath(`${slugPrefix}/${normalized}`)
-    : normalized;
+  // `guides/index` names guides/index.mdx, which the content index serves at
+  // `guides`, so link there, as the index does.
+  const normalized = normalizePath(page).replace(FOLDER_INDEX_REGEX, "");
+  let path = normalized;
+  if (slugPrefix) {
+    path =
+      normalized === "index"
+        ? slugPrefix
+        : normalizePath(`${slugPrefix}/${normalized}`);
+  }
 
   return {
     path,
