@@ -49,6 +49,9 @@ Integration tests talk to a local Supabase on port 54332. Without it they fail
 with `ECONNREFUSED 127.0.0.1:54332` while every other project still passes — a
 connection error, not a regression. Run `npm run db:start` first, or treat those
 failures as expected and compare against a baseline before blaming a change.
+Plain Postgres 16 is enough for them: set `DATABASE_URL`, run
+`npm --workspace @repo/db run db:migrate`, then `npm run test:integration:db`.
+CI does this in the `integration-db` job and fails if any of them is skipped.
 
 ## Environment Setup
 

@@ -59,11 +59,63 @@ jobs:
           DATABASE_URL: postgresql://localhost/dummy
 
       # Integration tests that need no database: publish through an in-memory
-      # blob store, and `edda validate` against temp folders. The script names
-      # their folders; the DB-backed tests in apps/api/src stay local.
+      # blob store, and `edda validate` against temp folders. The DB-backed
+      # tests in apps/api/src run in the integration-db job.
       - run: npm run test:integration:no-db
         env:
           DATABASE_URL: postgresql://localhost/dummy
+
+  integration-db:
+    name: Integration (Postgres)
+    runs-on: ubuntu-latest
+    # The API integration tests need only Postgres and the Drizzle migrations:
+    # they mock auth, and the auth.users sync trigger is skipped when the
+    # Supabase auth schema is absent.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: edda_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d edda_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/edda_test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm --workspace @repo/db run db:migrate
+
+      - run: >-
+          npm run test:integration:db --
+          --reporter=default --reporter=json
+          --outputFile.json=integration-db.json
+
+      # A skipped, todo or missing test must fail the job, not pass it quietly.
+      - name: Check every DB test ran
+        run: >-
+          node -e '
+          const r = require("./integration-db.json");
+          const files = new Set(r.testResults.map((t) => t.name.split("/apps/api/src/")[1]));
+          const required = ["projects.int.test.ts", "tenants.int.test.ts", "domains.int.test.ts"];
+          const missing = required.filter((f) => !files.has(f));
+          console.log(`${r.numPassedTests}/${r.numTotalTests} passed, ${r.numPendingTests} skipped, ${r.numTodoTests} todo`);
+          if (missing.length) { console.error(`Did not run: ${missing.join(", ")}`); process.exit(1); }
+          if (r.numPendingTests || r.numTodoTests || r.numPassedTests !== r.numTotalTests || !r.numTotalTests) process.exit(1);
+          '
 
   e2e:
     name: Playwright
