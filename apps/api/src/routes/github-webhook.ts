@@ -91,6 +91,13 @@ const runDeployment = async (input: RunInput): Promise<string | null> => {
       projectSlug: project.slug,
     });
 
+    if (manifest.warnings.length) {
+      logWarn(
+        `Webhook deployment ${deployment.id} published with content warnings`,
+        manifest.warnings
+      );
+    }
+
     await deploymentDao.update(deployment.id, {
       fileCount: manifest.fileCount,
       manifestUrl: manifest.manifestUrl,

@@ -47,10 +47,12 @@ const prewarmProjectMock = vi.fn(() => Promise.resolve());
 let finalizeImplementation: () => Promise<{
   fileCount: number;
   manifestUrl: string;
+  warnings: string[];
 }> = () =>
   Promise.resolve({
     fileCount: 1,
     manifestUrl: "https://example.com/manifest.json",
+    warnings: [],
   });
 
 vi.mock("./lib/project-auth", async () => {
@@ -129,6 +131,7 @@ beforeEach(() => {
     Promise.resolve({
       fileCount: 1,
       manifestUrl: "https://example.com/manifest.json",
+      warnings: [],
     });
   getByProjectId.mockClear();
   getById.mockClear();
@@ -195,6 +198,30 @@ describe("deployments API", () => {
 
     expect(response.status).toBe(400);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("returns per-page content warnings from finalize", async () => {
+    finalizeImplementation = () =>
+      Promise.resolve({
+        fileCount: 1,
+        manifestUrl: "https://example.com/manifest.json",
+        warnings: ["broken.mdx: invalid frontmatter: bad indentation"],
+      });
+
+    const response = await request(
+      "/projects/slug/example/deployments/649a2cb8-52ea-492d-8d76-d6787f1e49b6/finalize",
+      {
+        body: JSON.stringify({ promote: false }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      }
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      status: "Successful",
+      warnings: ["broken.mdx: invalid frontmatter: bad indentation"],
+    });
   });
 
   it("maps finalize server failures to 502", async () => {

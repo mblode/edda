@@ -311,7 +311,10 @@ deployments.post(
         await refreshPromotedProject(project, "finalize");
       }
 
-      return c.json(mapDeployment(updated), 200);
+      return c.json(
+        { ...mapDeployment(updated), warnings: manifest.warnings },
+        200
+      );
     } catch (error) {
       await deploymentDao.update(deployment.id, { status: "failed" });
       logError("Failed to finalize deployment", error);
