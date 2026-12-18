@@ -27,6 +27,8 @@
     "test:integration": "vitest run --project integration",
     "pretest:integration:no-db": "npm run build:packages",
     "test:integration:no-db": "vitest run --project integration apps/cli apps/api/src/lib",
+    "pretest:integration:db": "npm run build:packages",
+    "test:integration:db": "vitest run --project integration apps/api/src",
     "pretest:smoke": "npm run build:packages",
     "test:smoke": "vitest run --project smoke",
     "pretest:e2e": "turbo build --filter=web --filter=docs --filter=dashboard",

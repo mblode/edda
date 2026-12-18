@@ -70,6 +70,7 @@ describe("loadSiteConfig", () => {
             strict: true,
           },
           logo: {
+            alt: "Example wordmark",
             dark: "/logo-dark.svg",
             href: "https://example.com",
             light: "/logo-light.svg",
@@ -108,6 +109,7 @@ describe("loadSiteConfig", () => {
       { href: "https://example.com", label: "Website" },
     ]);
     expect(result.config.logo).toEqual({
+      alt: "Example wordmark",
       dark: "/logo-dark.svg",
       href: "https://example.com",
       light: "/logo-light.svg",

@@ -71,11 +71,24 @@ interface MdxCompileResult {
 
 export class PublishValidationError extends Error {
   name = "PublishValidationError";
+  /** The prebuilt index that failed, when building one is what failed. */
+  readonly index?: string;
+
+  constructor(message: string, options?: { cause?: unknown; index?: string }) {
+    super(
+      message,
+      options && "cause" in options ? { cause: options.cause } : {}
+    );
+    this.index = options?.index;
+  }
 }
 
 export const isPublishValidationError = (
   error: unknown
 ): error is PublishValidationError => error instanceof PublishValidationError;
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
 
 const getDocsCollection = (
   config: SiteConfig
@@ -154,11 +167,18 @@ const buildPrebuiltOpenApiIndex = async (
   const sources = collectOpenApiSources(collection);
   const resolved = await Promise.all(
     sources.map(async (openApiSource) => {
-      const rawSpec = await source.readFile(openApiSource.source);
-      const spec = parseOpenApiSpec(rawSpec, openApiSource.source);
-      const directory = openApiSource.directory ?? "api";
-      const { operations } = extractOpenApiOperations(spec, directory);
-      return { directory, operations, source: openApiSource, spec };
+      try {
+        const rawSpec = await source.readFile(openApiSource.source);
+        const spec = parseOpenApiSpec(rawSpec, openApiSource.source);
+        const directory = openApiSource.directory ?? "api";
+        const { operations } = extractOpenApiOperations(spec, directory);
+        return { directory, operations, source: openApiSource, spec };
+      } catch (error) {
+        // Name the spec: a site can list several.
+        throw new Error(`${openApiSource.source}: ${getErrorMessage(error)}`, {
+          cause: error,
+        });
+      }
     })
   );
 
@@ -295,9 +315,6 @@ const GENERATED_MDX_PREFIX = "_utility/";
 const COMPILE_CONCURRENCY = 10;
 const STRICT_MDX_COMPILE_PROJECT_SLUGS = new Set(["docs"]);
 
-const getErrorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : String(error);
-
 const formatMdxCompileFailures = (failures: MdxCompileFailure[]) =>
   failures
     .map(
@@ -404,6 +421,179 @@ export const deleteProjectFiles = async (projectSlug: string) => {
   }
 };
 
+/**
+ * A prebuilt index could not be built or uploaded. Publishing fails rather
+ * than shipping a deployment without it: a failed publish can be retried, a
+ * deployment with missing indexes serves broken pages until the next one.
+ */
+const indexError = (index: string, cause: unknown) =>
+  new PublishValidationError(
+    `Could not build the ${index} index: ${getErrorMessage(cause)}`,
+    { cause, index }
+  );
+
+const withIndex = async <T>(
+  index: string,
+  build: () => Promise<T> | T
+): Promise<T> => {
+  try {
+    return await build();
+  } catch (error) {
+    if (isPublishValidationError(error)) {
+      throw error;
+    }
+    throw indexError(index, error);
+  }
+};
+
+const formatList = (lines: string[]) =>
+  lines.map((line) => `- ${line}`).join("\n");
+
+/**
+ * Builds and uploads every prebuilt index, appending each to `files`.
+ * Returns per-page problems as warnings; those block publishing only for
+ * strict projects. Any index that fails to build fails the publish.
+ */
+const buildPrebuiltIndexes = async (input: {
+  files: DeploymentManifestFile[];
+  manifestUrl: string;
+  projectSlug: string;
+  deploymentId: string;
+  publishedAt: string;
+}): Promise<string[]> => {
+  const { files } = input;
+  const strict = STRICT_MDX_COMPILE_PROJECT_SLUGS.has(input.projectSlug);
+  const source = createBlobSource(input.manifestUrl);
+  const configResult = await loadSiteConfig(source);
+  if (!configResult.ok) {
+    throw indexError(
+      "content",
+      new Error(
+        `${SITE_CONFIG_FILE} is invalid: ${configResult.errors.join("; ")}`
+      )
+    );
+  }
+  const { config } = configResult;
+  const docsCollectionWithNavigation = getDocsCollectionWithNavigation(config);
+  const filesPrefix = getFilesPrefix(input.projectSlug, input.deploymentId);
+  const putJson = (blobPath: string, content: string) =>
+    put(`${filesPrefix}${blobPath}`, content, {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json; charset=utf-8",
+    });
+
+  // Phase 1: content index (required by all subsequent indices)
+  const contentIndex = await withIndex("content", async () => {
+    const built = await buildContentIndex(source, config);
+    const blob = await putJson(
+      PREBUILT_INDEX_PATH,
+      serializeContentIndex(built)
+    );
+    files.push({ path: PREBUILT_INDEX_PATH, url: blob.url });
+    return built;
+  });
+
+  const warnings = [...contentIndex.errors];
+  if (warnings.length && strict) {
+    throw new PublishValidationError(
+      [`Content errors in ${input.projectSlug}:`, formatList(warnings)].join(
+        "\n"
+      )
+    );
+  }
+
+  // Phase 2: toc + utility + OpenAPI indices in parallel.
+  const [tocFile, utility, openApiFile] = await Promise.all([
+    withIndex("TOC", async () => {
+      const tocIndex = await buildTocIndex(contentIndex, source);
+      const blob = await putJson(
+        PREBUILT_TOC_INDEX_PATH,
+        serializeTocIndex(tocIndex)
+      );
+      return { path: PREBUILT_TOC_INDEX_PATH, url: blob.url };
+    }),
+    withIndex("utility", async () => {
+      const index = await buildUtilityIndex(contentIndex, source, config);
+      const blob = await putJson(
+        PREBUILT_UTILITY_INDEX_PATH,
+        serializeUtilityIndex(index)
+      );
+      return {
+        file: { path: PREBUILT_UTILITY_INDEX_PATH, url: blob.url },
+        index,
+      };
+    }),
+    withIndex("OpenAPI", async () => {
+      const openApiIndex = await buildPrebuiltOpenApiIndex(
+        docsCollectionWithNavigation,
+        source
+      );
+      const blob = await putJson(
+        PREBUILT_OPENAPI_INDEX_PATH,
+        serializeOpenApiIndex(openApiIndex)
+      );
+      return { path: PREBUILT_OPENAPI_INDEX_PATH, url: blob.url };
+    }),
+  ]);
+  files.push(tocFile, utility.file, openApiFile);
+  const utilityIndex = utility.index;
+
+  // Phase 3: search index + utility artifacts (sync builds, parallel uploads)
+  const uploadResults = await Promise.all([
+    withIndex("search", async () => {
+      const searchIndex = buildSearchIndex(contentIndex, config, utilityIndex);
+      const blob = await putJson(
+        PREBUILT_SEARCH_INDEX_PATH,
+        serializeSearchIndex(searchIndex)
+      );
+      return [{ path: PREBUILT_SEARCH_INDEX_PATH, url: blob.url }];
+    }),
+    withIndex("utility", () =>
+      Promise.all(
+        buildUtilityArtifacts(utilityIndex, {
+          publishedAt: input.publishedAt,
+        }).map((artifact) =>
+          put(`${filesPrefix}${artifact.path}`, artifact.content, {
+            access: "public",
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            contentType: artifact.contentType,
+          }).then((blob) => ({ path: artifact.path, url: blob.url }))
+        )
+      )
+    ),
+  ]);
+  files.push(...uploadResults.flat());
+
+  // Phase 4: pre-compile MDX (already parallelized internally)
+  const { compiledFiles, failures } = await compileDeploymentMdx(
+    source,
+    files,
+    input.projectSlug,
+    input.deploymentId
+  );
+  files.push(...compiledFiles);
+
+  if (failures.length && strict) {
+    throw new PublishValidationError(
+      [
+        `MDX precompile failed for ${input.projectSlug}.`,
+        formatMdxCompileFailures(failures),
+      ].join("\n")
+    );
+  }
+  warnings.push(
+    ...failures.map(
+      (failure) =>
+        `${failure.relativePath}: MDX compile failed: ${failure.message}`
+    )
+  );
+
+  return warnings;
+};
+
 export const finalizeDeploymentManifest = async (input: {
   projectSlug: string;
   deploymentId: string;
@@ -442,113 +632,13 @@ export const finalizeDeploymentManifest = async (input: {
     }
   );
 
-  try {
-    const source = createBlobSource(tempManifestBlob.url);
-    const configResult = await loadSiteConfig(source);
-    if (configResult.ok) {
-      const docsCollectionWithNavigation = getDocsCollectionWithNavigation(
-        configResult.config
-      );
-      const filesPrefix = getFilesPrefix(input.projectSlug, input.deploymentId);
-      const putJson = (blobPath: string, content: string) =>
-        put(`${filesPrefix}${blobPath}`, content, {
-          access: "public",
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          contentType: "application/json; charset=utf-8",
-        });
-
-      // Phase 1: content index (required by all subsequent indices)
-      const contentIndex = await buildContentIndex(source, configResult.config);
-      const indexBlob = await putJson(
-        PREBUILT_INDEX_PATH,
-        serializeContentIndex(contentIndex)
-      );
-      files.push({ path: PREBUILT_INDEX_PATH, url: indexBlob.url });
-
-      // Phase 2: toc + utility + OpenAPI indices in parallel.
-      const [tocIndex, utilityIndex, openApiIndex] = await Promise.all([
-        buildTocIndex(contentIndex, source),
-        buildUtilityIndex(contentIndex, source, configResult.config),
-        buildPrebuiltOpenApiIndex(docsCollectionWithNavigation, source),
-      ]);
-
-      const [tocIndexBlob, utilityIndexBlob, openApiIndexBlob] =
-        await Promise.all([
-          putJson(PREBUILT_TOC_INDEX_PATH, serializeTocIndex(tocIndex)),
-          putJson(
-            PREBUILT_UTILITY_INDEX_PATH,
-            serializeUtilityIndex(utilityIndex)
-          ),
-          putJson(
-            PREBUILT_OPENAPI_INDEX_PATH,
-            serializeOpenApiIndex(openApiIndex)
-          ),
-        ]);
-      files.push({ path: PREBUILT_TOC_INDEX_PATH, url: tocIndexBlob.url });
-      files.push({
-        path: PREBUILT_UTILITY_INDEX_PATH,
-        url: utilityIndexBlob.url,
-      });
-      files.push({
-        path: PREBUILT_OPENAPI_INDEX_PATH,
-        url: openApiIndexBlob.url,
-      });
-
-      // Phase 3: search index + utility artifacts (sync builds, parallel uploads)
-      const searchIndex = buildSearchIndex(
-        contentIndex,
-        configResult.config,
-        utilityIndex
-      );
-      const artifacts = buildUtilityArtifacts(utilityIndex, {
-        publishedAt,
-      });
-
-      const uploadResults = await Promise.all([
-        putJson(
-          PREBUILT_SEARCH_INDEX_PATH,
-          serializeSearchIndex(searchIndex)
-        ).then((blob) => ({ path: PREBUILT_SEARCH_INDEX_PATH, url: blob.url })),
-        ...artifacts.map((artifact) =>
-          put(`${filesPrefix}${artifact.path}`, artifact.content, {
-            access: "public",
-            addRandomSuffix: false,
-            allowOverwrite: true,
-            contentType: artifact.contentType,
-          }).then((blob) => ({ path: artifact.path, url: blob.url }))
-        ),
-      ]);
-      files.push(...uploadResults);
-
-      // Phase 4: pre-compile MDX (already parallelized internally)
-      const { compiledFiles, failures } = await compileDeploymentMdx(
-        source,
-        files,
-        input.projectSlug,
-        input.deploymentId
-      );
-      files.push(...compiledFiles);
-
-      if (
-        failures.length &&
-        STRICT_MDX_COMPILE_PROJECT_SLUGS.has(input.projectSlug)
-      ) {
-        throw new PublishValidationError(
-          [
-            `MDX precompile failed for ${input.projectSlug}.`,
-            formatMdxCompileFailures(failures),
-          ].join("\n")
-        );
-      }
-    }
-  } catch (error) {
-    if (isPublishValidationError(error)) {
-      throw error;
-    }
-
-    // Content index generation is optional — continue without it
-  }
+  const warnings = await buildPrebuiltIndexes({
+    files,
+    manifestUrl: tempManifestBlob.url,
+    projectSlug: input.projectSlug,
+    deploymentId: input.deploymentId,
+    publishedAt,
+  });
 
   const manifest: DeploymentManifest = {
     files,
@@ -569,5 +659,6 @@ export const finalizeDeploymentManifest = async (input: {
   return {
     fileCount: files.length,
     manifestUrl: manifestBlob.url,
+    warnings,
   };
 };

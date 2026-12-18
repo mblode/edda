@@ -118,6 +118,7 @@ const mapDocsConfig = (docs: DocsConfig): SiteConfig => {
     },
     logo: docs.logo
       ? {
+          alt: typeof docs.logo === "string" ? undefined : docs.logo.alt,
           dark: typeof docs.logo === "string" ? docs.logo : docs.logo.dark,
           href: typeof docs.logo === "string" ? undefined : docs.logo.href,
           light: typeof docs.logo === "string" ? docs.logo : docs.logo.light,

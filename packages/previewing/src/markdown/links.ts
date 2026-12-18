@@ -13,7 +13,8 @@ const PLACEHOLDER_MARKDOWN_LINK_RE = new RegExp(
   `\\[([^\\]]+)\\]\\((?:${PLACEHOLDER_URL_PATTERN})\\)`,
   "gi"
 );
-const INTERNAL_MARKDOWN_LINK_RE = /(!?\[[^\]]+\])\((\/[^)\s]*)\)/g;
+// A single leading slash: `//host/path` is a protocol-relative external URL.
+const INTERNAL_MARKDOWN_LINK_RE = /(!?\[[^\]]+\])\((\/(?!\/)[^)\s]*)\)/g;
 
 const defangUrl = (value: string) => value.replace(/^https?:\/\//i, "");
 

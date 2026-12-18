@@ -2,6 +2,8 @@ export interface DeploymentResponse {
   fileCount?: number;
   id: string;
   manifestUrl?: string;
+  /** Per-page problems the deployment shipped with, one per file. */
+  warnings?: string[];
 }
 
 export interface StoredSessionUser {

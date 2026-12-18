@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import docsJsonSchema from "./blodemd-docs-schema.json" with { type: "json" };
 import { validateDocsConfig, validateDocsConfigForRender } from "./index.js";
 
 const baseConfig = {
@@ -28,6 +29,31 @@ describe("config validation", () => {
       expect(result.success ? [] : result.errors.join(" ")).toContain(
         "indexign"
       );
+    });
+
+    it("accepts logo.alt as an optional string", () => {
+      const withAlt = validateDocsConfig({
+        ...baseConfig,
+        logo: { alt: "Acme logo", dark: "/dark.svg", light: "/light.svg" },
+      });
+      expect(withAlt.success).toBe(true);
+      expect(withAlt.success ? withAlt.data.logo : null).toMatchObject({
+        alt: "Acme logo",
+      });
+
+      const notAString = validateDocsConfig({
+        ...baseConfig,
+        logo: { alt: 42, dark: "/dark.svg", light: "/light.svg" },
+      });
+      expect(notAString.success).toBe(false);
+    });
+
+    it("documents logo.alt in the published JSON schema", () => {
+      const logoObject = docsJsonSchema.properties.logo.anyOf.find(
+        (entry: { type?: string }) => entry.type === "object"
+      ) as { properties: Record<string, { type?: string }> };
+
+      expect(logoObject.properties.alt?.type).toBe("string");
     });
 
     it("accepts seo.siteName as a separate lever from name", () => {

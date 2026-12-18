@@ -72,6 +72,8 @@ export const DocHeader = ({
   const logoIsExternal = Boolean(
     config.logo?.href && isExternalHref(config.logo.href)
   );
+  // The logo is the link's only content, so it always needs a name.
+  const logoAlt = config.logo?.alt?.trim() || config.name;
 
   return (
     <header
@@ -95,7 +97,7 @@ export const DocHeader = ({
           >
             {config.logo?.light ? (
               <Image
-                alt={config.logo.alt ?? config.name}
+                alt={logoAlt}
                 className="dark:hidden"
                 data-logo="light"
                 height={32}
@@ -107,7 +109,7 @@ export const DocHeader = ({
             ) : null}
             {config.logo?.dark ? (
               <Image
-                alt={config.logo.alt ?? config.name}
+                alt={logoAlt}
                 className="hidden dark:inline-block"
                 data-logo="dark"
                 height={32}

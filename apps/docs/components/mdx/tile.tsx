@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { isExternalHref } from "@/lib/routes";
+
 interface TileProps {
   href: string;
   title?: string;
@@ -9,7 +11,7 @@ interface TileProps {
 }
 
 export const Tile = ({ href, title, description, children }: TileProps) => {
-  const isExternal = href.startsWith("http");
+  const isExternal = isExternalHref(href);
 
   const inner = (
     <div className="group/tile overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/30 hover:bg-accent/50">

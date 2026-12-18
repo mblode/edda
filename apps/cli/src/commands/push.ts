@@ -431,6 +431,10 @@ const runPush = async (
   if (typeof finalized.fileCount === "number") {
     reporter.info(`Files: ${finalized.fileCount}`);
   }
+  const warnings = finalized.warnings ?? [];
+  for (const warning of warnings) {
+    reporter.warn(warning);
+  }
 
   reporter.info("Done");
 
@@ -438,6 +442,7 @@ const runPush = async (
     deploymentId: finalized.id,
     fileCount: finalized.fileCount ?? files.length,
     manifestUrl: finalized.manifestUrl ?? null,
+    warnings,
   });
 };
 

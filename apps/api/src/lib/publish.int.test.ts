@@ -11,12 +11,17 @@ import {
   loadPrebuiltContentIndex,
   loadPrebuiltTocIndex,
   PREBUILT_INDEX_PATH,
+  PREBUILT_OPENAPI_INDEX_PATH,
+  PREBUILT_SEARCH_INDEX_PATH,
   PREBUILT_TOC_INDEX_PATH,
+  PREBUILT_UTILITY_INDEX_PATH,
 } from "@repo/previewing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const BLOB_ORIGIN = "https://blob.test/";
 const store = new Map<string, string>();
+// Blob paths whose upload fails, to simulate a storage error mid-publish.
+const failingPuts = new Set<string>();
 
 vi.mock("@vercel/blob", () => ({
   del: (urls: string[]) => {
@@ -34,13 +39,19 @@ vi.mock("@vercel/blob", () => ({
       hasMore: false,
     }),
   put: (pathname: string, content: Buffer | string) => {
+    if ([...failingPuts].some((suffix) => pathname.endsWith(suffix))) {
+      return Promise.reject(new Error(`storage refused ${pathname}`));
+    }
     store.set(pathname, content.toString());
     return Promise.resolve({ pathname, url: `${BLOB_ORIGIN}${pathname}` });
   },
 }));
 
-const { finalizeDeploymentManifest, uploadDeploymentFiles } =
-  await import("./publish");
+const {
+  finalizeDeploymentManifest,
+  isPublishValidationError,
+  uploadDeploymentFiles,
+} = await import("./publish");
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
@@ -61,25 +72,32 @@ const readTree = async (root: string) => {
   );
 };
 
-const publish = async (siteRoot: string, projectSlug: string) => {
+const publishFiles = async (
+  files: { content: Buffer | string; relativePath: string }[],
+  projectSlug: string
+) => {
   const deploymentId = "deploy-1";
   await uploadDeploymentFiles(
     projectSlug,
     deploymentId,
-    await readTree(path.join(REPO_ROOT, siteRoot))
+    files.map((file) => ({ ...file, content: Buffer.from(file.content) }))
   );
-  const { manifestUrl } = await finalizeDeploymentManifest({
+  const { manifestUrl, warnings } = await finalizeDeploymentManifest({
     deploymentId,
     projectSlug,
   });
   const manifest = JSON.parse(
     store.get(manifestUrl.slice(BLOB_ORIGIN.length)) ?? "{}"
   ) as { files: { path: string; url: string }[] };
-  return { manifest, source: createBlobSource(manifestUrl) };
+  return { manifest, source: createBlobSource(manifestUrl), warnings };
 };
+
+const publish = async (siteRoot: string, projectSlug: string) =>
+  publishFiles(await readTree(path.join(REPO_ROOT, siteRoot)), projectSlug);
 
 beforeEach(() => {
   store.clear();
+  failingPuts.clear();
   vi.stubGlobal("fetch", (input: string | URL) => {
     const url = input.toString();
     const body = store.get(url.slice(BLOB_ORIGIN.length));
@@ -101,7 +119,8 @@ describe.each([
   ["examples", "examples"],
 ])("publishing %s", (siteRoot, projectSlug) => {
   it("ships a content index, a TOC index and every page compiled", async () => {
-    const { manifest, source } = await publish(siteRoot, projectSlug);
+    const { manifest, source, warnings } = await publish(siteRoot, projectSlug);
+    expect(warnings).toEqual([]);
     const paths = new Set(manifest.files.map((file) => file.path));
     expect(paths).toContain("docs.json");
     expect(paths).toContain(PREBUILT_INDEX_PATH);
@@ -140,5 +159,97 @@ describe.each([
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+const SITE_WITH_BROKEN_PAGE = [
+  {
+    content: JSON.stringify({
+      api: { openapi: "openapi.json" },
+      name: "Fixture",
+      navigation: { pages: ["index", "broken"] },
+    }),
+    relativePath: "docs.json",
+  },
+  { content: "---\ntitle: Home\n---\n\n# Home\n", relativePath: "index.mdx" },
+  {
+    content: "---\ntitle: [unclosed\n---\n\n# Broken\n",
+    relativePath: "broken.mdx",
+  },
+  {
+    content: JSON.stringify({
+      info: { title: "Fixture API", version: "1.0.0" },
+      openapi: "3.0.0",
+      paths: {
+        "/ping": { get: { responses: { 200: { description: "pong" } } } },
+      },
+    }),
+    relativePath: "openapi.json",
+  },
+];
+
+const withFile = (relativePath: string, content: string) => [
+  ...SITE_WITH_BROKEN_PAGE.filter((file) => file.relativePath !== relativePath),
+  { content, relativePath },
+];
+
+const PREBUILT_PATHS = [
+  PREBUILT_INDEX_PATH,
+  PREBUILT_TOC_INDEX_PATH,
+  PREBUILT_SEARCH_INDEX_PATH,
+  PREBUILT_UTILITY_INDEX_PATH,
+  PREBUILT_OPENAPI_INDEX_PATH,
+];
+
+describe("per-page content errors", () => {
+  it("publish with a warning naming the file for a normal project", async () => {
+    const { manifest, warnings } = await publishFiles(
+      SITE_WITH_BROKEN_PAGE,
+      "fixture"
+    );
+
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/^broken\.mdx: /);
+    const paths = manifest.files.map((file) => file.path);
+    for (const prebuilt of PREBUILT_PATHS) {
+      expect(paths).toContain(prebuilt);
+    }
+  });
+
+  it("block publishing for a strict project, naming the file", async () => {
+    await expect(publishFiles(SITE_WITH_BROKEN_PAGE, "docs")).rejects.toThrow(
+      /Content errors in docs:\n- broken\.mdx: /
+    );
+  });
+});
+
+describe("prebuilt index failures fail the publish", () => {
+  it("names the OpenAPI index and the cause when the spec cannot be parsed", async () => {
+    const failure = await publishFiles(
+      withFile("openapi.json", "{ not json"),
+      "fixture"
+    ).catch((error: unknown) => error);
+
+    expect(isPublishValidationError(failure)).toBe(true);
+    expect((failure as Error).message).toMatch(
+      /^Could not build the OpenAPI index: openapi\.json: /
+    );
+    expect((failure as { index?: string }).index).toBe("OpenAPI");
+  });
+
+  it.each([
+    ["content", PREBUILT_INDEX_PATH],
+    ["TOC", PREBUILT_TOC_INDEX_PATH],
+    ["utility", PREBUILT_UTILITY_INDEX_PATH],
+    ["OpenAPI", PREBUILT_OPENAPI_INDEX_PATH],
+    ["search", PREBUILT_SEARCH_INDEX_PATH],
+  ])("names the %s index when it cannot be stored", async (index, blobPath) => {
+    failingPuts.add(blobPath);
+
+    await expect(
+      publishFiles(withFile("broken.mdx", "# Fixed\n"), "fixture")
+    ).rejects.toThrow(
+      `Could not build the ${index} index: storage refused deployments/fixture/deploy-1/files/${blobPath}`
+    );
   });
 });
