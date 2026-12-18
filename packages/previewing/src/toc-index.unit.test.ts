@@ -4,6 +4,7 @@
 
 import { run } from "@mdx-js/mdx";
 import { compileContent } from "@repo/mdx-compiler";
+import type { SiteConfig } from "@repo/models";
 import * as fc from "fast-check";
 import { createElement } from "react";
 import type { ComponentType } from "react";
@@ -11,7 +12,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as jsxRuntime from "react/jsx-runtime";
 import { describe, expect, it } from "vitest";
 
-import { extractToc } from "./toc-index.js";
+import { buildContentIndex } from "./content-index.js";
+import type { ContentSource } from "./content-source.js";
+import { buildTocIndex, extractToc } from "./toc-index.js";
 
 const TOC_HEADING_ID_REGEX = /<h([2-4])[^>]*\sid="([^"]*)"/g;
 const ENTITY_REGEX = /&(amp|lt|gt|quot|#x27|#39);/g;
@@ -121,4 +124,49 @@ describe("extractToc ids match the rendered heading ids", () => {
       { numRuns: 100 }
     );
   }, 60_000);
+});
+
+describe("extractToc titles and levels", () => {
+  it("keeps h2 to h4 with their level and source text", () => {
+    expect(
+      extractToc(
+        "---\ntitle: T\n---\n\n# Title\n\n## Uses `code` and *stress*\n\n### Three\n\n#### Four\n\n##### Five\n"
+      )
+    ).toEqual([
+      {
+        id: "uses-code-and-stress",
+        level: 2,
+        title: "Uses `code` and *stress*",
+      },
+      { id: "three", level: 3, title: "Three" },
+      { id: "four", level: 4, title: "Four" },
+    ]);
+  });
+
+  it("answers no headings for MDX that does not parse", () => {
+    expect(extractToc("## Fine\n\n<Broken\n")).toEqual([]);
+  });
+});
+
+describe("buildTocIndex", () => {
+  it("indexes every page by slug and skips collection index pages", async () => {
+    const files: Record<string, string> = {
+      "guides/index.mdx": "---\ntitle: G\n---\n\n## Start\n",
+      "post.mdx": "---\ntitle: P\ndate: 2026-01-01\n---\n\n## Body\n",
+    };
+    const source: ContentSource = {
+      exists: (path) => Promise.resolve(path in files),
+      listFiles: () => Promise.resolve(Object.keys(files)),
+      readFile: (path) => Promise.resolve(files[path] ?? ""),
+    };
+    const index = await buildContentIndex(source, {
+      collections: [{ id: "blog", root: "", slugPrefix: "blog", type: "blog" }],
+      name: "Test",
+    } as unknown as SiteConfig);
+    const toc = await buildTocIndex(index, source);
+    expect([...toc.keys()].toSorted()).toEqual(["blog/guides", "blog/post"]);
+    expect(toc.get("blog/post")).toEqual([
+      { id: "body", level: 2, title: "Body" },
+    ]);
+  });
 });
