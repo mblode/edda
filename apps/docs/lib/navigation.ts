@@ -1,6 +1,7 @@
 import { normalizePath } from "@repo/common";
 import type { DocsNavigation } from "@repo/models";
 import type { PageMetadata } from "@repo/previewing";
+import { pageSlug } from "@repo/previewing/page-slug";
 
 import type { OpenApiRegistry } from "./openapi";
 import { resolveHref, toDocHref } from "./routes";
@@ -37,8 +38,6 @@ export const getNavPageTitle = (page: NavPage): string =>
 export const getNavPageHref = (page: NavPage, basePath: string): string =>
   page.url ? resolveHref(page.url, basePath) : toDocHref(page.path, basePath);
 
-const FOLDER_INDEX_REGEX = /(?<=.)\/index$/;
-
 const titleFromSlug = (slug: string) => {
   const clean = slug.replaceAll("-", " ").split("/").pop() ?? slug;
   if (clean === "index") {
@@ -63,16 +62,8 @@ const createPageItem = (
     };
   }
 
-  // `guides/index` names guides/index.mdx, which the content index serves at
-  // `guides`, so link there, as the index does.
-  const normalized = normalizePath(page).replace(FOLDER_INDEX_REGEX, "");
-  let path = normalized;
-  if (slugPrefix) {
-    path =
-      normalized === "index"
-        ? slugPrefix
-        : normalizePath(`${slugPrefix}/${normalized}`);
-  }
+  // docs.json names a page by its file path, so link the slug that serves it.
+  const path = pageSlug(page, slugPrefix);
 
   return {
     path,

@@ -13,6 +13,7 @@ import { validateFrontmatter } from "@repo/validation";
 
 import type { ContentSource } from "./content-source.js";
 import { parseFrontmatter } from "./markdown/format.js";
+import { isPageFile, pageSlug } from "./page-slug.js";
 import type { ContentEntry, ContentIndex, PageMetadata } from "./types.js";
 
 const validModes = new Set<string>(PageModeSchema.options);
@@ -70,9 +71,6 @@ export const buildPageMetadataMap = (
   return map;
 };
 
-const DOC_FILE_EXTENSION_REGEX = /\.(mdx|md)$/;
-const INDEX_SUFFIX = "/index";
-
 const titleFromSlug = (slug: string) => {
   const clean = slug.replaceAll("-", " ").split("/").pop() ?? slug;
   if (clean === "index") {
@@ -81,19 +79,9 @@ const titleFromSlug = (slug: string) => {
   return clean.replaceAll(/\b\w/g, (char) => char.toUpperCase());
 };
 
-const slugFromFile = (relativePath: string) => {
-  const clean = normalizePath(relativePath);
-  const withoutExt = clean.replace(DOC_FILE_EXTENSION_REGEX, "");
-  if (withoutExt.endsWith(INDEX_SUFFIX)) {
-    const trimmed = withoutExt.slice(0, -INDEX_SUFFIX.length);
-    return trimmed.length ? trimmed : "index";
-  }
-  return withoutExt.length ? withoutExt : "index";
-};
-
 const listContentFiles = async (source: ContentSource, directory: string) => {
   const files = await source.listFiles(directory);
-  return files.filter((file: string) => DOC_FILE_EXTENSION_REGEX.test(file));
+  return files.filter((file: string) => isPageFile(file));
 };
 
 const sortDefaults: Record<
@@ -203,18 +191,6 @@ const addEntry = (
   index.bySlug.set(entry.slug, entry);
 };
 
-const resolveEntrySlug = (relativeSlug: string, slugPrefix: string) => {
-  if (!slugPrefix) {
-    return relativeSlug;
-  }
-
-  if (relativeSlug === "index") {
-    return slugPrefix;
-  }
-
-  return normalizePath(`${slugPrefix}/${relativeSlug}`);
-};
-
 const buildEntryFromFile = async ({
   collection,
   errors,
@@ -263,8 +239,7 @@ const buildEntryFromFile = async ({
   const resolvedFrontmatter = frontmatterResult.success
     ? frontmatterResult.data
     : (frontmatter as FrontmatterByType[ContentType]);
-  const relativeSlug = slugFromFile(file);
-  const slug = resolveEntrySlug(relativeSlug, slugPrefix);
+  const slug = pageSlug(file, slugPrefix);
   const title =
     typeof resolvedFrontmatter?.title === "string"
       ? resolvedFrontmatter.title

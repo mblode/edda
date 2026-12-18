@@ -57,3 +57,31 @@ jobs:
       - run: npm run test:smoke
         env:
           DATABASE_URL: postgresql://localhost/dummy
+
+      # Integration tests that need no database: publish through an in-memory
+      # blob store, and `edda validate` against temp folders. The script names
+      # their folders; the DB-backed tests in apps/api/src stay local.
+      - run: npm run test:integration:no-db
+        env:
+          DATABASE_URL: postgresql://localhost/dummy
+
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run build:packages
+
+      # The landing page and the TOC journey. The dashboard spec needs a
+      # Supabase stack, so it stays local (`npm run test:e2e`).
+      - run: npm run test:e2e:ci

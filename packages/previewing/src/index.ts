@@ -1,4 +1,5 @@
 export { BlobContentSource, createBlobSource } from "./blob-source.js";
+export { isPageFile, pageSlug } from "./page-slug.js";
 export {
   getDocsCollection,
   getDocsCollectionWithNavigation,
